@@ -182,6 +182,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--t1);font-
 <div class="si" id="nav-chg" onclick="goScreen('chg')"><span class="ico">⇄</span>T.Cambio</div>
 <div class="si" id="nav-nec" onclick="goScreen('nec')"><span class="ico">📦</span>Necesidades PT</div>
 <div class="si" id="nav-necst" onclick="goScreen('necst')"><span class="ico">🔗</span>Necesidades ST</div>
+<div class="si" id="nav-mmpp" onclick="goScreen('mmpp')"><span class="ico">🧱</span>Necesidades MMPP</div>
 <div class="si" id="nav-cp" onclick="goScreen('cp')"><span class="ico">⚙</span>Control Prod.</div>
   <div class="sb-ft"><div class="rd-r"><span class="rdot ok"></span><span id="status">Listo</span></div></div>
 </aside>
@@ -257,6 +258,17 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--t1);font-
 <div class="panel"><div class="p-head"><div class="p-title">Necesidades ST (Semiterminado)</div>
 <button class="tbtn pri" style="margin-left:auto" onclick="openLanzarST()">🏭 Lanzar a trefiladora</button></div>
 <div class="p-body" style="padding:10px"><div class="nec-wrap"><table id="necstTbl"></table></div></div></div>
+</div>
+<div id="scr-mmpp" class="scr">
+<div class="panel"><div class="p-head"><div class="p-title">Parámetros</div></div>
+<div class="p-body"><div class="fb">
+<label>Fecha fin</label><input type="date" id="mmppFecha" style="padding:5px 8px;border:1.5px solid var(--bdr2);border-radius:7px;font-family:var(--mo);font-size:11px" onchange="renderMMPP()">
+<label style="margin-left:14px">% Seguridad</label><input type="number" id="mmppSeg" value="10" min="0" step="0.5" style="width:75px;padding:5px 8px;border:1.5px solid var(--bdr2);border-radius:7px;font-family:var(--mo);font-size:12px;font-weight:700" onchange="renderMMPP()">
+<button class="tbtn pri" onclick="renderMMPP()">🔄 Recalcular</button>
+</div></div></div>
+<div class="ibox"><span>ℹ</span><span><b>Tn Previsiones</b> = previsión mensual media de mallas prorateada por regla de tres hasta la <b>Fecha fin</b>. <b>Stock Trefilado</b>: para Ø5,5 se considera el stock de trefilado de Ø5,0 (resto, su propio diámetro). <b>Stock Alambrón</b>: siempre el de su propio diámetro. <b>Propuesta de Pedido</b> = [MAX(Tn Previsiones, Tn Cartera) − Stock Trefilado Planta − Stock Alambrón Planta] × (100% + % Seguridad).</span></div>
+<div class="panel"><div class="p-head"><div class="p-title">Necesidades MMPP (Materia Prima)</div></div>
+<div class="p-body" style="padding:10px"><div class="nec-wrap"><table id="mmppTbl"></table></div></div></div>
 </div>
 <div id="scr-cp" class="scr"><div class="panel"><div class="p-head"><div class="p-title">Filtros</div></div><div class="p-body"><div class="fb"><label>Máquina</label><select id="cpMac" onchange="renderCP()"></select></div></div></div><div class="ibox"><span>⚠</span><span><b>Leyenda:</b> <span style="color:var(--amb);font-weight:800">⚠</span> Sin velocidad &nbsp;|&nbsp; <span class="chg-tag td">Gap</span> Tiempo cambio &nbsp;|&nbsp; <span class="st-badge st-pau">Pausada</span> Orden en pausa</span></div><div class="panel"><div class="p-head"><div class="p-title">Órdenes · <span id="cpMacLbl"></span></div><button class="tbtn pri" onclick="cpIniciarSel()" style="margin-left:auto">▶ Iniciar</button><button class="tbtn grn" onclick="cpFinalizarSel()">✓ Finalizar</button><button class="tbtn amb" onclick="cpPausarSel()">⏸ Pausar</button><button class="tbtn" onclick="cpModificarCant()" style="border-color:var(--amb);color:var(--amb)">✎ Modif.</button><button class="tbtn dng" onclick="cpEliminar()">✖ Eliminar</button><button class="tbtn" onclick="cpMoverSel()">⇄ Mover</button><button class="tbtn" onclick="cpReordenar()" style="border-color:var(--pur);color:var(--pur)">↕ Reordenar</button><button class="tbtn" onclick="printPlanning('sold')" style="background:var(--nav);color:#fff;border-color:var(--nav);margin-left:8px">🖨 Planning Soldadoras</button><button class="tbtn" onclick="printPlanning('tref')" style="background:var(--nav);color:#fff;border-color:var(--nav)">🖨 Planning Trefiladoras</button></div><div class="p-body" style="padding:10px"><div class="cp-wrap"><table id="cpTbl"></table></div></div></div></div>
 </main>
@@ -389,10 +401,10 @@ function ensureVel(mac){
 
 /* ════ SCREEN NAV ════ */
 window.goScreen=function(id){
-['cal','vel','chg','nec','necst','cp'].forEach(function(s){document.getElementById('scr-'+s).className='scr'+(s===id?' active':'');document.getElementById('nav-'+s).className='si'+(s===id?' active':'');});
-var t={cal:'Calendario',vel:'Velocidades',chg:'Tiempos de Cambio',nec:'Necesidades PT',necst:'Necesidades ST',cp:'Control Producci\u00F3n'};
+['cal','vel','chg','nec','necst','mmpp','cp'].forEach(function(s){document.getElementById('scr-'+s).className='scr'+(s===id?' active':'');document.getElementById('nav-'+s).className='si'+(s===id?' active':'');});
+var t={cal:'Calendario',vel:'Velocidades',chg:'Tiempos de Cambio',nec:'Necesidades PT',necst:'Necesidades ST',mmpp:'Necesidades MMPP',cp:'Control Producci\u00F3n'};
 document.getElementById('bc').innerHTML=t[id]+' <span class="sub">\u2014 Ferromallas</span>';
-if(id==='cal')renderCal();else if(id==='vel')renderVel();else if(id==='chg')renderChg();else if(id==='nec')renderNec();else if(id==='necst')renderNecST();else renderCP();
+if(id==='cal')renderCal();else if(id==='vel')renderVel();else if(id==='chg')renderChg();else if(id==='nec')renderNec();else if(id==='necst')renderNecST();else if(id==='mmpp')renderMMPP();else renderCP();
 };
 
 /* ════ SELECTORS ════ */
@@ -628,6 +640,72 @@ function codToDiamT(cod){var v=parseInt(cod.substring(2,4),10);return v>=50?v/10
 function getPTkgUd(cod){for(var i=0;i<MAT_SOLD.length;i++){if(MAT_SOLD[i].codigo===cod)return MAT_SOLD[i].kgUd;}return 0;}
 function getAllSoldOrders(){var orders=[];var soldMacs=GROUPS[0].m;soldMacs.forEach(function(mac){if(!CP_ORDERS[mac])return;CP_ORDERS[mac].forEach(function(o){if(o.status==="Finalizada")return;orders.push({mac:mac,num:o.num,cod:o.cod,nom:o.nom,cantPlan:o.cantPlan,cantFab:o.cantFab,fIni:o.fIni,fFin:o.fFin,status:o.status,kgUd:getPTkgUd(o.cod)});});});return orders;}
 function getSTplanByDia(dia){var arr=[];ST_PLAN_TREF.forEach(function(p){if(p.dia===dia)arr.push(p);});return arr;}
+
+/* ════ NECESIDADES MMPP (MATERIA PRIMA) ════ */
+var MMPP_TREF_STOCK={4:8,4.5:10,5:14,5.5:6,6:12,7:5,8:20,10:4,12:3};
+var MMPP_ALM_STOCK={4:20,4.5:9,5:22,5.5:16,6:30,7:8,8:15,10:7,12:5};
+var MMPP_DATA=[
+{diametro:4.0,nombre:"Alambrón Ø4.0 mm",prevMensual:[32,35,30,33,38,31,34,29,36,33,35,32],trefRef:4.0,cartera:[{num:"PC-3401",fEntr:"2026-06-18",cantPend:14},{num:"PC-3455",fEntr:"2026-07-22",cantPend:18},{num:"PC-3502",fEntr:"2026-09-05",cantPend:12}]},
+{diametro:4.5,nombre:"Alambrón Ø4.5 mm",prevMensual:[28,30,26,29,32,27,31,25,30,28,29,27],trefRef:4.5,cartera:[{num:"PC-3410",fEntr:"2026-06-25",cantPend:16},{num:"PC-3470",fEntr:"2026-08-02",cantPend:13}]},
+{diametro:5.0,nombre:"Alambrón Ø5.0 mm",prevMensual:[55,58,52,56,60,54,57,51,59,55,58,53],trefRef:5.0,cartera:[{num:"PC-3420",fEntr:"2026-06-15",cantPend:32},{num:"PC-3480",fEntr:"2026-07-28",cantPend:28},{num:"PC-3530",fEntr:"2026-09-12",cantPend:24}]},
+{diametro:5.5,nombre:"Alambrón Ø5.5 mm",prevMensual:[40,42,38,41,45,39,43,37,44,40,42,39],trefRef:5.0,cartera:[{num:"PC-3430",fEntr:"2026-06-20",cantPend:22},{num:"PC-3490",fEntr:"2026-08-10",cantPend:19}]},
+{diametro:6.0,nombre:"Alambrón Ø6.0 mm",prevMensual:[48,50,45,49,52,47,51,44,50,48,49,46],trefRef:6.0,cartera:[{num:"PC-3440",fEntr:"2026-06-28",cantPend:26},{num:"PC-3500",fEntr:"2026-08-18",cantPend:21}]},
+{diametro:7.0,nombre:"Alambrón Ø7.0 mm",prevMensual:[22,24,20,23,26,21,25,19,24,22,23,21],trefRef:7.0,cartera:[{num:"PC-3445",fEntr:"2026-07-05",cantPend:11}]},
+{diametro:8.0,nombre:"Alambrón Ø8.0 mm",prevMensual:[34,36,31,35,38,33,37,30,36,34,35,32],trefRef:8.0,cartera:[{num:"PC-3450",fEntr:"2026-07-12",cantPend:17},{num:"PC-3510",fEntr:"2026-09-02",cantPend:15}]},
+{diametro:10.0,nombre:"Alambrón Ø10.0 mm",prevMensual:[18,20,16,19,22,17,21,15,20,18,19,17],trefRef:10.0,cartera:[{num:"PC-3460",fEntr:"2026-07-20",cantPend:9}]},
+{diametro:12.0,nombre:"Alambrón Ø12.0 mm",prevMensual:[12,14,10,13,16,11,15,9,14,12,13,11],trefRef:12.0,cartera:[{num:"PC-3465",fEntr:"2026-08-05",cantPend:7}]}
+];
+function initMMPPFecha(){var d=new Date();d.setMonth(d.getMonth()+1);d.setDate(0);document.getElementById("mmppFecha").value=d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);}
+function diasHFmmpp(){var v=document.getElementById("mmppFecha").value;if(!v)return 30;var h=new Date();h.setHours(0,0,0,0);var f=new Date(v+"T00:00:00");var d=Math.ceil((f-h)/864e5);return d>0?d:1;}
+function diasDMmmpp(){var v=document.getElementById("mmppFecha").value;if(!v)return 30;var f=new Date(v+"T00:00:00");return new Date(f.getFullYear(),f.getMonth()+1,0).getDate();}
+function fmtTn(v){var c=v>0?"pos":v<0?"neg":"zero";return '<span class="nv '+c+'">'+v.toLocaleString(undefined,{minimumFractionDigits:1,maximumFractionDigits:2})+'</span>';}
+window.renderMMPP=function(){
+  var fF=document.getElementById("mmppFecha").value;
+  var segInp=document.getElementById("mmppSeg");
+  var seg=parseFloat(segInp.value);
+  if(isNaN(seg)||seg<0){seg=0;segInp.value=0;}
+  var di=diasHFmmpp(),dm=diasDMmmpp(),ra=di/dm;
+  var rows=[];
+  MMPP_DATA.forEach(function(m){
+    var pm=cPr(m.prevMensual,12);
+    var prevTn=Math.round(pm*ra*100)/100;
+    var filtCart=(m.cartera||[]).filter(function(c){return !fF||c.fEntr<=fF;});
+    var cartTn=0;filtCart.forEach(function(c){cartTn+=c.cantPend;});
+    cartTn=Math.round(cartTn*100)/100;
+    var stockTref=MMPP_TREF_STOCK[m.trefRef]||0;
+    var stockAlm=MMPP_ALM_STOCK[m.diametro]||0;
+    var base=Math.max(prevTn,cartTn)-stockTref-stockAlm;
+    var prop=Math.round(Math.max(0,base)*(1+seg/100)*100)/100;
+    rows.push({diametro:m.diametro,nombre:m.nombre,prevTn:prevTn,cartTn:cartTn,cartera:filtCart,stockTref:stockTref,trefRef:m.trefRef,stockAlm:stockAlm,prop:prop});
+  });
+  var T=document.getElementById("mmppTbl");T.innerHTML="";
+  var hd=document.createElement("thead"),hr=document.createElement("tr");
+  ["Material","Nombre","Ø mm","Tn Previsiones","Tn Cartera","Stock Trefilado Planta (Tn)","Stock Alambrón Planta (Tn)","Propuesta de Pedido (Tn)"].forEach(function(h){var th=document.createElement("th");th.textContent=h;hr.appendChild(th);});
+  hd.appendChild(hr);T.appendChild(hd);
+  var tb=document.createElement("tbody");
+  rows.forEach(function(r){
+    var tr=document.createElement("tr");
+    var d10=Math.round(r.diametro*10);
+    var matCode="ALM-"+String(d10<100?"0"+d10:d10).padStart(3,"0");
+    tr.appendChild(Object.assign(document.createElement("td"),{innerHTML:'<span style="font-family:var(--mo);font-weight:700">'+matCode+'</span>'}));
+    tr.appendChild(Object.assign(document.createElement("td"),{innerHTML:'<b>'+r.nombre+'</b>'}));
+    tr.appendChild(Object.assign(document.createElement("td"),{innerHTML:'<span style="font-family:var(--mo);font-weight:700;color:var(--blu)">Ø'+r.diametro+'</span>'}));
+    tr.appendChild(Object.assign(document.createElement("td"),{innerHTML:fmtTn(r.prevTn)}));
+    var cH=fmtTn(r.cartTn);
+    if(r.cartera.length){cH+='<button class="exp-btn">+ '+r.cartera.length+'</button><div class="exp-panel"><table><thead><tr><th>Pedido</th><th>F.Entr</th><th>Pend. (Tn)</th></tr></thead><tbody>';r.cartera.forEach(function(c){cH+='<tr><td>'+c.num+'</td><td>'+c.fEntr+'</td><td>'+c.cantPend+'</td></tr>';});cH+='</tbody></table></div>';}
+    tr.appendChild(Object.assign(document.createElement("td"),{innerHTML:cH}));
+    var trH=fmtTn(r.stockTref);
+    if(r.trefRef!==r.diametro)trH+=' <span title="Se utiliza el stock de trefilado de Ø'+r.trefRef+'" style="font-size:9px;color:var(--amb);font-weight:700;cursor:help">(Ø'+r.trefRef+')</span>';
+    tr.appendChild(Object.assign(document.createElement("td"),{innerHTML:trH}));
+    tr.appendChild(Object.assign(document.createElement("td"),{innerHTML:fmtTn(r.stockAlm)}));
+    var propC=r.prop>0?'style="font-family:var(--mo);font-weight:800;font-size:13px;color:var(--red)"':'style="font-family:var(--mo);font-weight:700;color:var(--grn)"';
+    tr.appendChild(Object.assign(document.createElement("td"),{innerHTML:'<span '+propC+'>'+r.prop.toLocaleString(undefined,{minimumFractionDigits:1,maximumFractionDigits:2})+'</span>'}));
+    tb.appendChild(tr);
+  });
+  T.appendChild(tb);
+  if(!T._expListened){T._expListened=true;T.addEventListener("click",function(e){var btn=e.target.closest(".exp-btn");if(!btn)return;var p=btn.nextElementSibling;if(p&&p.classList.contains("exp-panel"))p.classList.toggle("open");});}
+};
+
 window.renderNecST=function(){
   var fd=document.getElementById("necstFD").value,fh=document.getElementById("necstFH").value;
   var tol=parseFloat(document.getElementById("necstTol").value)||4.5;
@@ -891,6 +969,7 @@ window.printPlanning=function(type){
 /* ════ INIT ════ */
 init();
 initNecFecha();
+initMMPPFecha();
 })();
 </script>
 <div id="lanzModal" class="moverlay"><div class="mbox" style="width:540px"><div class="mhd"><span class="mt">Lanzar orden</span><button class="mx" onclick="closeLanzar()">×</button></div><div class="mbd"><div style="display:grid;grid-template-columns:130px 1fr;gap:10px;align-items:center"><label style="font-size:11px;font-weight:800;color:var(--t3)">Material</label><span id="lzCod" style="font-family:var(--mo);font-weight:700"></span><label style="font-size:11px;font-weight:800;color:var(--t3)">Nombre</label><span id="lzNom" style="font-weight:600"></span><label style="font-size:11px;font-weight:800;color:var(--t3)">Estrategia</label><span id="lzEst"></span><label style="font-size:11px;font-weight:800;color:var(--t3)">Pedido (MTO)</label><span id="lzPed" style="font-size:12px;color:var(--t3)"></span><label style="font-size:11px;font-weight:800;color:var(--t3)">Nº Orden</label><input type="text" id="lzOrden" style="padding:7px;border:1.5px solid var(--bdr2);border-radius:7px;font-family:var(--mo);font-size:12px" readonly><label style="font-size:11px;font-weight:800;color:var(--t3)">Cantidad</label><input type="number" id="lzCant" min="1" style="padding:7px;border:1.5px solid var(--bdr2);border-radius:7px;font-family:var(--mo);font-size:12px;width:120px"><label style="font-size:11px;font-weight:800;color:var(--t3)">Máquina</label><select id="lzMaq" style="padding:7px;border:1.5px solid var(--bdr2);border-radius:7px;font-size:12px"><option>SOLDADORA 1</option><option>SOLDADORA 2</option><option>SOLDADORA 4</option><option>SOLDADORA 5</option></select></div></div><div class="mft"><button class="tbtn" onclick="closeLanzar()">Cancelar</button><button class="tbtn pri" onclick="confirmLanzar()">Lanzar</button></div></div></div>
