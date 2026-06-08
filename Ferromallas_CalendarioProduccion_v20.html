@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Ferromallas · Calendario & Velocidades</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#F0F4FA;--sur:#FFF;--s2:#F7F9FD;--s3:#EEF2FA;--s4:#E5EAF5;
+  --nav:#1C2B4A;--nav2:#243660;--nav3:#2D4278;
+  --blu:#2563EB;--blu-l:#EFF6FF;--blu-m:#BFDBFE;--blu-d:#1D4ED8;
+  --grn:#059669;--grn-l:#ECFDF5;--grn-m:#A7F3D0;
+  --amb:#D97706;--amb-l:#FFFBEB;--amb-m:#FDE68A;
+  --red:#DC2626;--red-l:#FEF2F2;--red-m:#FECACA;
+  --pur:#7C3AED;--pur-l:#F5F3FF;
+  --t1:#111827;--t2:#374151;--t3:#6B7280;--t4:#9CA3AF;--t5:#D1D5DB;
+  --bdr:#E5E7EB;--bdr2:#D1D5DB;
+  --sb:240px;--tb:52px;
+  --f:'Inter',sans-serif;--mo:'JetBrains Mono',monospace;
+}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--t1);font-family:var(--f);font-size:13px}
+#app{display:flex;height:100vh}
+#sb{width:var(--sb);min-width:var(--sb);background:var(--nav);display:flex;flex-direction:column;overflow-y:auto;flex-shrink:0}
+.sb-hd{padding:14px 16px 11px;border-bottom:1px solid rgba(255,255,255,.07)}
+.sb-lg{display:flex;align-items:center;gap:8px}
+.sb-ic{width:30px;height:30px;background:var(--blu);border-radius:7px;display:grid;place-items:center;font-size:13px;font-weight:800;color:#fff;font-family:var(--mo)}
+.sb-br{font-size:15px;font-weight:700;color:#fff}
+.sb-vr{font-size:9px;color:rgba(255,255,255,.35);font-family:var(--mo)}
+.sb-sc{padding:14px 14px 4px;font-size:9px;font-weight:700;letter-spacing:1.2px;color:rgba(255,255,255,.28);text-transform:uppercase}
+.si{display:flex;align-items:center;gap:7px;padding:7px 14px;cursor:pointer;color:rgba(255,255,255,.55);font-size:12px;font-weight:600;transition:all .12s}
+.si:hover{color:rgba(255,255,255,.9);background:rgba(255,255,255,.05)}
+.si.active{color:#fff;background:rgba(37,99,235,.22);border-right:3px solid var(--blu)}
+.si .ico{width:14px;text-align:center;flex-shrink:0;font-size:12px}
+.sb-ft{margin-top:auto;padding:10px 14px;border-top:1px solid rgba(255,255,255,.07)}
+.rd-r{display:flex;align-items:center;gap:6px;font-size:9px;color:rgba(255,255,255,.35)}
+.rdot{width:6px;height:6px;border-radius:50%}.rdot.ok{background:var(--grn)}
+
+#main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+#topbar{height:var(--tb);background:var(--sur);border-bottom:1px solid var(--bdr);display:flex;align-items:center;padding:0 18px;gap:8px;flex-shrink:0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+#bc{flex:1;font-size:14px;font-weight:800;color:var(--t1)}
+#bc .sub{color:var(--t3);font-weight:500;font-size:11px;margin-left:5px}
+.scr{display:none;flex:1;overflow-y:auto;padding:16px;min-width:0}
+.scr.active{display:block}
+.panel{background:var(--sur);border:1px solid var(--bdr);border-radius:10px;overflow:hidden;margin-bottom:12px}
+.p-head{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--s2);border-bottom:1px solid var(--bdr);flex-wrap:wrap}
+.p-title{font-size:12px;font-weight:800;color:var(--t1);flex:1;min-width:0}
+.p-body{padding:12px 14px}
+.tbtn{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:7px;border:1.5px solid var(--bdr2);background:var(--sur);color:var(--t2);font-size:11px;font-weight:700;cursor:pointer;font-family:var(--f);transition:all .12s}
+.tbtn:hover{border-color:var(--blu);color:var(--blu)}
+.tbtn.pri{background:var(--blu);border-color:var(--blu);color:#fff}.tbtn.pri:hover{background:var(--blu-d)}
+.tbtn.dng{background:var(--red);border-color:var(--red);color:#fff}.tbtn.dng:hover{filter:brightness(.92)}
+.tbtn.amb{background:var(--amb);border-color:var(--amb);color:#fff}.tbtn.amb:hover{filter:brightness(.92)}
+.tbtn.grn{background:var(--grn);border-color:var(--grn);color:#fff}.tbtn.grn:hover{filter:brightness(.92)}
+.tbtn.lg{padding:10px 22px;font-size:13px;border-radius:9px}
+.fb{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.fb label{font-size:11px;color:var(--t3);font-weight:800}
+.fb select{padding:5px 8px;border:1.5px solid var(--bdr2);border-radius:7px;background:var(--sur);font-family:var(--f);font-size:11px;color:var(--t1);outline:none}
+.fb select:focus{border-color:var(--blu)}
+.ibox{background:var(--blu-l);border:1px solid var(--blu-m);color:#1E3A8A;padding:8px 12px;border-radius:8px;font-size:11px;display:flex;gap:8px;align-items:flex-start;margin-bottom:12px}
+
+/* calendar table */
+.cal-wrap{overflow:auto;border:1px solid var(--bdr);border-radius:10px;background:var(--sur)}
+.cal-wrap table{border-collapse:collapse;width:max-content;min-width:100%}
+.cal-wrap thead th{background:var(--nav);color:rgba(255,255,255,.9);font-size:10px;font-weight:800;padding:7px 8px;text-align:center;white-space:nowrap;border:1px solid rgba(255,255,255,.1);position:sticky;z-index:10}
+.cal-wrap thead tr:first-child th{top:0;z-index:12}
+.cal-wrap thead tr:nth-child(2) th{top:34px;z-index:11;background:var(--nav2);font-size:9px;font-weight:700;padding:5px 6px}
+.cal-wrap thead th.fix{position:sticky;left:0;z-index:20;background:var(--nav2);text-align:left;padding-left:14px;min-width:100px}
+.cal-wrap thead tr:first-child th.fix{z-index:22;background:var(--nav)}
+.cal-wrap thead tr:nth-child(2) th.fix{z-index:21}
+.cal-wrap thead th.sh-m{background:#92400E}
+.cal-wrap thead th.sh-t{background:#0369A1}
+.cal-wrap thead th.sh-n{background:#6D28D9}
+.cal-wrap thead tr:nth-child(2) th.sh-m{background:#A16207}
+.cal-wrap thead tr:nth-child(2) th.sh-t{background:#0284C7}
+.cal-wrap thead tr:nth-child(2) th.sh-n{background:#7C3AED}
+.cal-wrap tbody td{border:1px solid var(--bdr);padding:0;text-align:center;vertical-align:middle;height:34px}
+.cal-wrap tbody td.fix{position:sticky;left:0;z-index:5;background:var(--sur);text-align:left;padding:5px 12px;font-weight:800;font-size:12px;min-width:100px;border-right:2px solid var(--bdr2)}
+.cal-wrap tbody td.fix .dn{font-size:10px;color:var(--t3);font-weight:600;margin-left:5px}
+.cal-wrap tbody tr.wknd td.fix{background:#fefce8;color:var(--amb)}
+.cal-wrap tbody tr.wknd td{background:#fefce8}
+.cal-wrap tbody td.tdin{padding:2px 3px}
+.cal-wrap tbody td.tdin input[type=time]{width:76px;font-family:var(--mo);font-size:10px;font-weight:600;padding:3px 4px;border:1.5px solid var(--bdr2);border-radius:5px;outline:none;background:#fff;color:var(--t1);text-align:center}
+.cal-wrap tbody td.tdin input[type=time]:focus{border-color:var(--blu)}
+.cal-wrap tbody td.tdck{padding:2px}
+.cal-wrap tbody td.tdck input[type=checkbox]{transform:scale(1.15);cursor:pointer}
+.cal-wrap tbody td.tdck.act{background:var(--grn-l)}
+.cal-wrap tbody td.tdck.inact{background:var(--red-l)}
+.cal-wrap tbody td.tdpar{padding:2px 3px;min-width:50px}
+.pbtn{display:inline-flex;align-items:center;gap:3px;padding:2px 6px;border-radius:5px;border:1.5px solid var(--bdr2);background:var(--sur);color:var(--t3);font-size:10px;font-weight:700;cursor:pointer;font-family:var(--f);transition:all .12s;line-height:1.2}
+.pbtn:hover{border-color:var(--amb);color:var(--amb)}
+.pbtn.has{background:var(--amb-l);border-color:var(--amb);color:var(--amb)}
+.pbtn .pcnt{font-family:var(--mo);font-size:9px;font-weight:800;background:var(--amb);color:#fff;border-radius:50%;width:16px;height:16px;display:inline-flex;align-items:center;justify-content:center}
+.cal-wrap tbody tr.summary td{background:var(--nav);color:#fff;font-weight:800;font-size:10px;font-family:var(--mo);padding:6px 8px;border:1px solid rgba(255,255,255,.1);line-height:1.4}
+.cal-wrap tbody tr.summary td.fix{background:var(--nav2);text-align:left;padding-left:14px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px;font-size:11px;color:var(--t3);align-items:center}
+.lgi{display:flex;align-items:center;gap:6px}
+.sq{width:14px;height:14px;border-radius:4px;border:1px solid var(--bdr2)}
+
+/* modals */
+.moverlay{display:none;position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:200;align-items:center;justify-content:center}
+.moverlay.open{display:flex}
+.mbox{background:var(--sur);border-radius:11px;width:480px;max-width:92vw;box-shadow:0 8px 30px rgba(0,0,0,.2);overflow:hidden;max-height:85vh;display:flex;flex-direction:column}
+.mhd{padding:14px 18px;border-bottom:1px solid var(--bdr);display:flex;align-items:center;gap:9px;flex-shrink:0}
+.mhd .mt{font-size:14px;font-weight:800;flex:1;color:var(--t1)}
+.mhd .mx{background:none;border:none;font-size:18px;cursor:pointer;color:var(--t3);padding:0}.mx:hover{color:var(--t1)}
+.mbd{padding:16px 18px;flex:1;overflow-y:auto;font-size:12px;color:var(--t2)}
+.mft{padding:11px 18px;border-top:1px solid var(--bdr);display:flex;justify-content:flex-end;gap:8px;flex-shrink:0}
+.par-list{margin-bottom:12px}
+.par-item{display:flex;align-items:center;gap:8px;padding:7px 10px;background:var(--s2);border:1px solid var(--bdr);border-radius:7px;margin-bottom:5px;font-size:11px}
+.par-item .pi-time{font-family:var(--mo);font-weight:700;color:var(--t1)}
+.par-item .pi-dur{font-family:var(--mo);font-size:10px;color:var(--amb);font-weight:700}
+.par-item .pi-over{font-size:9px;color:var(--red);font-weight:700;margin-left:2px}
+.par-item .pi-del{margin-left:auto;background:none;border:none;color:var(--red);cursor:pointer;font-size:14px;font-weight:800;padding:0 4px}
+.par-add{display:flex;align-items:center;gap:8px;padding:10px;background:var(--s3);border-radius:8px;border:1px dashed var(--bdr2)}
+.par-add input[type=time]{width:100px;font-family:var(--mo);font-size:11px;padding:5px 6px;border:1.5px solid var(--bdr2);border-radius:6px;outline:none;background:#fff}
+.par-add label{font-size:10px;font-weight:700;color:var(--t3)}
+.par-empty{text-align:center;padding:12px;color:var(--t4);font-size:11px;font-style:italic}
+
+/* KPI cards */
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+.kpi-card{background:var(--sur);border:1.5px solid var(--bdr);border-radius:11px;padding:16px 18px;position:relative;overflow:hidden;transition:border-color .15s}
+.kpi-card:hover{border-color:var(--blu)}
+.kpi-top{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.kpi-icon{width:38px;height:38px;border-radius:9px;display:grid;place-items:center;font-size:17px;flex-shrink:0}
+.kpi-icon.amb{background:var(--amb-l);color:var(--amb)}
+.kpi-icon.blu{background:var(--blu-l);color:var(--blu)}
+.kpi-icon.grn{background:var(--grn-l);color:var(--grn)}
+.kpi-icon.pur{background:var(--pur-l);color:var(--pur)}
+.kpi-label{font-size:10px;font-weight:800;color:var(--t3);text-transform:uppercase;letter-spacing:.5px}
+.kpi-val{font-size:28px;font-weight:800;font-family:var(--mo);color:var(--t1);line-height:1}
+.kpi-val input{font-size:28px;font-weight:800;font-family:var(--mo);color:var(--t1);border:none;outline:none;background:transparent;width:90px;text-align:left}
+.kpi-val input:focus{border-bottom:2px solid var(--blu)}
+.kpi-val .unit{font-size:16px;font-weight:700;color:var(--t3)}
+.kpi-bar{height:5px;border-radius:3px;background:var(--s4);margin-top:10px;overflow:hidden}
+.kpi-bar-fill{height:100%;border-radius:3px;transition:width .3s,background .3s}
+
+
+/* Materials table */
+.mat-wrap{overflow:auto;border:1px solid var(--bdr);border-radius:10px;background:var(--sur)}
+.mat-wrap table{border-collapse:collapse;width:100%;min-width:700px}
+.mat-wrap thead th{background:var(--nav);color:rgba(255,255,255,.9);font-size:10px;font-weight:800;padding:9px 10px;text-align:left;white-space:nowrap;position:sticky;top:0;z-index:5;border-right:1px solid rgba(255,255,255,.08)}
+.mat-wrap thead th:last-child{border-right:none}
+.mat-wrap tbody td{border-bottom:1px solid var(--bdr);padding:6px 10px;font-size:12px;vertical-align:middle}
+.mat-wrap tbody tr:nth-child(even) td{background:var(--s2)}
+.mat-wrap tbody tr:hover td{background:var(--blu-l)}
+.mat-wrap tbody td input[type=text],.mat-wrap tbody td input[type=number]{width:100%;border:1.5px solid transparent;border-radius:5px;padding:4px 6px;font-family:var(--f);font-size:11px;outline:none;background:transparent;color:var(--t1)}
+.mat-wrap tbody td input:focus{border-color:var(--blu);background:#fff}
+.mat-wrap tbody td input.mono{font-family:var(--mo);text-align:right;font-weight:600}
+.mat-wrap tbody td .calc{font-family:var(--mo);font-weight:700;font-size:11px;color:var(--blu);text-align:right;display:block}
+.mat-wrap tbody td .del-btn{background:none;border:none;color:var(--red);cursor:pointer;font-size:15px;font-weight:800;padding:2px 6px;border-radius:4px;transition:background .12s}
+.mat-wrap tbody td .del-btn:hover{background:var(--red-l)}
+
+
+.chg-wrap{overflow:auto;border:1px solid var(--bdr);border-radius:10px;background:var(--sur)}.chg-wrap table{border-collapse:collapse;width:100%;min-width:900px}.chg-wrap thead th{background:var(--nav);color:rgba(255,255,255,.9);font-size:10px;font-weight:800;padding:9px 10px;text-align:center;position:sticky;top:0;z-index:5}.chg-wrap tbody td{border-bottom:1px solid var(--bdr);padding:7px 10px;font-size:12px;text-align:center}.chg-wrap tbody td:first-child{text-align:left;font-weight:700}.chg-wrap tbody tr:nth-child(even) td{background:var(--s2)}.chg-wrap tbody tr:hover td{background:var(--blu-l)}.chg-wrap input[type=number]{width:90px;border:1.5px solid var(--bdr2);border-radius:6px;padding:5px 7px;font-family:var(--mo);font-size:11px;font-weight:700;text-align:right;outline:none}
+.chg-badge{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:6px;font-weight:900;font-family:var(--mo)}.chg-badge.y{background:var(--grn-l);color:var(--grn)}.chg-badge.n{background:#F3F4F6;color:var(--t4)}
+.chg-tag{display:inline-block;border-radius:999px;padding:2px 8px;font-size:10px;font-weight:800;margin:1px}.chg-tag.tf{background:var(--amb-l);color:var(--amb)}.chg-tag.td{background:var(--blu-l);color:var(--blu)}.chg-tag.ta{background:var(--grn-l);color:var(--grn)}.chg-tag.tl{background:var(--pur-l);color:var(--pur)}
+.nec-wrap{overflow:auto;border:1px solid var(--bdr);border-radius:10px;background:var(--sur)}.nec-wrap table{border-collapse:collapse;width:100%;min-width:1900px}.nec-wrap thead th{background:var(--nav);color:rgba(255,255,255,.9);font-size:9px;font-weight:800;padding:6px 5px;text-align:center;white-space:nowrap;position:sticky;z-index:5}.nec-wrap thead tr:first-child th{top:0;z-index:6}.nec-wrap thead tr.filt-row th{background:var(--nav2);padding:3px 4px;top:30px;z-index:5}.nec-wrap thead tr.filt-row input{width:100%;padding:3px;border:1px solid rgba(255,255,255,.2);border-radius:4px;background:rgba(255,255,255,.12);color:#fff;font-size:9px;outline:none;box-sizing:border-box}.nec-wrap tbody td{border-bottom:1px solid var(--bdr);padding:5px 6px;font-size:11px;text-align:right;vertical-align:top}.nec-wrap tbody td:first-child{text-align:center;width:30px}.nec-wrap tbody td:nth-child(2),.nec-wrap tbody td:nth-child(3){text-align:left;font-weight:600}.nec-wrap tbody tr:nth-child(even)>td{background:var(--s2)}.nec-wrap tbody tr:hover>td{background:var(--blu-l)}.nec-wrap tbody tr.mto-sub>td{background:#FEFCE8}
+.strat{display:inline-block;border-radius:5px;padding:2px 7px;font-size:9px;font-weight:800}.strat.mts{background:var(--blu-l);color:var(--blu)}.strat.mto{background:var(--pur-l);color:var(--pur)}
+.ped-badge{font-family:var(--mo);font-size:9px;font-weight:700;color:var(--amb);background:var(--amb-l);padding:2px 5px;border-radius:4px}
+.nv{font-family:var(--mo);font-size:11px;font-weight:600}.nv.pos{color:var(--grn)}.nv.neg{color:var(--red)}.nv.zero{color:var(--t4)}
+.exp-btn{background:none;border:1.5px solid var(--bdr2);border-radius:5px;padding:1px 6px;font-size:11px;cursor:pointer;color:var(--t3);font-weight:700;margin-left:4px}.exp-btn:hover{border-color:var(--blu);color:var(--blu)}
+.exp-panel{display:none;margin-top:4px;padding:6px;background:var(--s2);border:1px solid var(--bdr);border-radius:6px;font-size:10px;max-height:180px;overflow:auto}.exp-panel.open{display:block}.exp-panel table{border-collapse:collapse;width:100%;min-width:auto}.exp-panel th{background:var(--s3);font-size:9px;font-weight:700;padding:4px 6px;text-align:left;border-bottom:1px solid var(--bdr)}.exp-panel td{padding:3px 6px;font-size:10px;border-bottom:1px solid var(--bdr)}
+.f-rot{font-family:var(--mo);font-size:10px;font-weight:700;padding:2px 6px;border-radius:5px}.f-rot.danger{background:var(--red-l);color:var(--red)}.f-rot.ok{color:var(--t4)}
+.cp-wrap{overflow:auto;border:1px solid var(--bdr);border-radius:10px;background:var(--sur)}.cp-wrap table{border-collapse:collapse;width:100%;min-width:1700px}.cp-wrap thead th{background:var(--nav);color:rgba(255,255,255,.9);font-size:9px;font-weight:800;padding:8px 6px;text-align:center;position:sticky;top:0;z-index:5}.cp-wrap tbody td{border-bottom:1px solid var(--bdr);padding:6px 8px;font-size:11px;text-align:center}.cp-wrap tbody tr:nth-child(even) td{background:var(--s2)}.cp-wrap tbody tr:hover td{background:var(--blu-l)}
+.st-badge{display:inline-block;border-radius:5px;padding:2px 8px;font-size:9px;font-weight:800}.st-fin{background:var(--grn-l);color:var(--grn)}.st-mar{background:var(--amb-l);color:var(--amb)}.st-pla{background:var(--blu-l);color:var(--blu)}
+.st-pau{background:#FEF3C7;color:#92400E}
+.reord-item{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--sur);border:1.5px solid var(--bdr);border-radius:8px;margin-bottom:6px;cursor:grab;user-select:none;transition:all .15s}.reord-item:active{cursor:grabbing}.reord-item.drag-over{border-color:var(--blu);background:var(--blu-l)}.reord-item.dragging{opacity:.4}.reord-item .ri-grip{color:var(--t4);font-size:16px;flex-shrink:0}.reord-item .ri-num{font-family:var(--mo);font-weight:700;font-size:11px;min-width:70px}.reord-item .ri-mat{font-weight:600;font-size:11px;flex:1}.reord-item .ri-st{font-size:9px}
+
+.nec-sel{width:16px;height:16px;cursor:pointer}
+@media(max-width:900px){#sb{display:none}.kpi-row{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div id="app">
+<aside id="sb">
+  <div class="sb-hd"><div class="sb-lg"><div class="sb-ic">FM</div><div><div class="sb-br">Ferromallas</div><div class="sb-vr">Producción</div></div></div></div>
+  <div class="sb-sc">Pantallas</div>
+  <div class="si active" id="nav-cal" onclick="goScreen('cal')"><span class="ico">▦</span>Calendario producción</div>
+  <div class="si" id="nav-vel" onclick="goScreen('vel')"><span class="ico">⚡</span>Maestro de velocidades</div>
+<div class="si" id="nav-chg" onclick="goScreen('chg')"><span class="ico">⇄</span>T.Cambio</div>
+<div class="si" id="nav-nec" onclick="goScreen('nec')"><span class="ico">📦</span>Necesidades PT</div>
+<div class="si" id="nav-necst" onclick="goScreen('necst')"><span class="ico">🔗</span>Necesidades ST</div>
+<div class="si" id="nav-cp" onclick="goScreen('cp')"><span class="ico">⚙</span>Control Prod.</div>
+  <div class="sb-ft"><div class="rd-r"><span class="rdot ok"></span><span id="status">Listo</span></div></div>
+</aside>
+<main id="main">
+  <div id="topbar">
+    <div id="bc">Calendario de Producción <span class="sub">— Ferromallas</span></div>
+    <button class="tbtn" onclick="startTutorial()" style="background:linear-gradient(135deg,#f59e0b,#f97316);color:#fff;font-weight:700;border:none;" title="Tutorial interactivo">🎓 Tutorial</button>
+    <button class="tbtn" onclick="doExport()">⤓ Exportar</button>
+    <button class="tbtn" onclick="document.getElementById('impFile').click()">⤒ Importar</button>
+    <input id="impFile" type="file" accept="application/json" style="display:none" onchange="doImport(event)"/>
+    <button class="tbtn pri" onclick="doReset()">↺ Reset</button>
+  </div>
+
+  <!-- ═══ SCREEN: CALENDARIO ═══ -->
+  <div id="scr-cal" class="scr active">
+    <div class="panel">
+      <div class="p-head"><div class="p-title">Filtros</div></div>
+      <div class="p-body"><div class="fb">
+        <label>Máquina</label><select id="selMac" onchange="renderCal()"></select>
+        <label style="margin-left:14px">Año</label><select id="selY" onchange="renderCal()"></select>
+        <label>Mes</label><select id="selM" onchange="renderCal()"></select>
+        <button class="tbtn grn" onclick="doDefaults()">✓ Turnos por defecto</button>
+        <button class="tbtn amb" style="margin-left:auto" onclick="openCopy()">📋 Copiar a otra máquina</button>
+      </div></div>
+    </div>
+    <div class="ibox"><span>ℹ</span><span>Cada día tiene horario y paradas editables por turno. Si una parada supera el fin de turno, el exceso se traslada automáticamente al turno siguiente.</span></div>
+    <div class="panel">
+      <div class="p-head">
+        <div class="p-title">Calendario · <span id="calLbl1"></span> · <span id="calLbl2"></span></div>
+        <span style="font-size:10px;color:var(--t3)">Guardado automático (localStorage)</span>
+      </div>
+      <div class="p-body" style="padding:10px">
+        <div class="cal-wrap"><table id="calTbl"></table></div>
+        <div class="legend">
+          <div class="lgi"><span class="sq" style="background:var(--grn-l)"></span>Activo</div>
+          <div class="lgi"><span class="sq" style="background:var(--red-l)"></span>Inactivo</div>
+          <div class="lgi"><span class="sq" style="background:var(--amb-l)"></span>Con paradas</div>
+          <div class="lgi"><span class="sq" style="background:#fefce8"></span>Fin de semana</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ SCREEN: VELOCIDADES ═══ -->
+  <div id="scr-vel" class="scr">
+    <div class="panel">
+      <div class="p-head"><div class="p-title">Filtros</div></div>
+      <div class="p-body"><div class="fb">
+        <label>Máquina</label><select id="velMac" onchange="renderVel()"></select>
+      </div></div>
+    </div>
+    <div class="ibox"><span>ℹ</span><span>La <b>Velocidad Tn/Hora</b> es un valor de respaldo por máquina: se utiliza para calcular los tiempos de producción cuando un material no tiene su propia velocidad definida en la tabla (en ese caso, el aviso ⚠ seguirá apareciendo en Control de Producción).</span></div>
+    <div id="kpiArea"></div>
+    <div class="panel">
+      <div class="p-head">
+        <div class="p-title">Detalle materiales · <span id="velMacLbl"></span></div>
+        <button class="tbtn pri" onclick="addMat()">+ Añadir material</button>
+      </div>
+      <div class="p-body" style="padding:10px">
+        <div class="mat-wrap"><table id="matTbl"></table></div>
+      </div>
+    </div>
+  </div>
+<div id="scr-chg" class="scr"><div class="panel"><div class="p-head"><div class="p-title">Filtros</div></div><div class="p-body"><div class="fb"><label>Máquina</label><select id="chgMac" onchange="renderChg()"></select><button class="tbtn grn" onclick="resetChgDefaults()">✓ Defecto</button></div></div></div><div class="panel"><div class="p-head"><div class="p-title">Filtrar</div></div><div class="p-body"><div class="fb"><label>Formato</label><select id="chgFiltF" onchange="applyChgFilter()"><option value="">Todos</option><option value="1">Sí</option><option value="0">No</option></select><label style="margin-left:10px">Diam.</label><select id="chgFiltD" onchange="applyChgFilter()"><option value="">Todos</option><option value="1">Sí</option><option value="0">No</option></select><label style="margin-left:10px">Ancho</label><select id="chgFiltA" onchange="applyChgFilter()"><option value="">Todos</option><option value="1">Sí</option><option value="0">No</option></select><label style="margin-left:10px">Largo</label><select id="chgFiltL" onchange="applyChgFilter()"><option value="">Todos</option><option value="1">Sí</option><option value="0">No</option></select><button class="tbtn" style="margin-left:auto" onclick="clearChgFilters()">Limpiar</button></div></div></div><div class="panel"><div class="p-head"><div class="p-title">Matriz · <span id="chgMacLbl"></span></div></div><div class="p-body" style="padding:10px"><div class="chg-wrap"><table id="chgTbl"></table></div></div></div></div><div id="scr-nec" class="scr"><div class="panel"><div class="p-head"><div class="p-title">Parámetros</div></div><div class="p-body"><div class="fb"><label>Fecha fin</label><input type="date" id="necFecha" style="padding:5px 8px;border:1.5px solid var(--bdr2);border-radius:7px;font-family:var(--mo);font-size:11px" onchange="renderNecBody()"><label style="margin-left:12px">Meses</label><input type="number" id="necMeses" value="5" min="1" max="12" style="width:55px;padding:5px;border:1.5px solid var(--bdr2);border-radius:7px;font-family:var(--mo);font-size:12px"><button class="tbtn pri" onclick="recalcNec()">🔄 Recalcular</button><label style="margin-left:12px">Estrat.</label><select id="necStrat" onchange="renderNecBody()"><option value="">Todos</option><option value="MTS">MTS</option><option value="MTO">MTO</option></select><label style="margin-left:10px"><input type="checkbox" id="necFiltProp" onchange="renderNecBody()"> Prop&gt;0</label><label style="margin-left:6px"><input type="checkbox" id="necFiltPropIA" onchange="renderNecBody()"> PropIA&gt;0</label></div></div></div><div class="ibox"><span>ℹ</span><span>Selecciona materiales con el <b>check</b> y pulsa <b>Lanzar a máquina</b>. <b>F.Rotura</b>: MTS=agotamiento stock, MTO=fecha entrega.</span></div><div class="panel"><div class="p-head"><div class="p-title">Necesidades PT</div><button class="tbtn pri" style="margin-left:auto" onclick="openLanzar()">🏭 Lanzar a máquina</button></div><div class="p-body" style="padding:10px"><div class="nec-wrap"><table id="necTbl"></table></div></div></div></div><div id="scr-necst" class="scr">
+<div class="panel"><div class="p-head"><div class="p-title">Parámetros</div></div>
+<div class="p-body"><div class="fb">
+<label>Fecha desde</label><input type="date" id="necstFD" style="padding:5px 8px;border:1.5px solid var(--bdr2);border-radius:7px;font-family:var(--mo);font-size:11px" onchange="renderNecST()">
+<label style="margin-left:10px">Fecha hasta</label><input type="date" id="necstFH" style="padding:5px 8px;border:1.5px solid var(--bdr2);border-radius:7px;font-family:var(--mo);font-size:11px" onchange="renderNecST()">
+<label style="margin-left:14px">% Tolerancia</label><input type="number" id="necstTol" value="4.5" min="0" max="50" step="0.1" style="width:75px;padding:5px 8px;border:1.5px solid var(--bdr2);border-radius:7px;font-family:var(--mo);font-size:12px;font-weight:700" onchange="renderNecST()">
+<button class="tbtn pri" onclick="renderNecST()">&#x1F504; Recalcular</button>
+</div></div></div>
+<div class="ibox"><span>⚠</span><span>La <b>% Tolerancia</b> reduce la necesidad bruta para compensar la diferencia entre <b>peso teórico</b> (soldadoras) y <b>peso real</b> (trefiladoras). Necesidad Neta = Bruta × (1 − %Tol/100). <b>Propuesta</b> = Neta − Stock − Planificado.</span></div>
+<div class="panel"><div class="p-head"><div class="p-title">Necesidades ST (Semiterminado)</div>
+<button class="tbtn pri" style="margin-left:auto" onclick="openLanzarST()">🏭 Lanzar a trefiladora</button></div>
+<div class="p-body" style="padding:10px"><div class="nec-wrap"><table id="necstTbl"></table></div></div></div>
+</div>
+<div id="scr-cp" class="scr"><div class="panel"><div class="p-head"><div class="p-title">Filtros</div></div><div class="p-body"><div class="fb"><label>Máquina</label><select id="cpMac" onchange="renderCP()"></select></div></div></div><div class="ibox"><span>⚠</span><span><b>Leyenda:</b> <span style="color:var(--amb);font-weight:800">⚠</span> Sin velocidad &nbsp;|&nbsp; <span class="chg-tag td">Gap</span> Tiempo cambio &nbsp;|&nbsp; <span class="st-badge st-pau">Pausada</span> Orden en pausa</span></div><div class="panel"><div class="p-head"><div class="p-title">Órdenes · <span id="cpMacLbl"></span></div><button class="tbtn pri" onclick="cpIniciarSel()" style="margin-left:auto">▶ Iniciar</button><button class="tbtn grn" onclick="cpFinalizarSel()">✓ Finalizar</button><button class="tbtn amb" onclick="cpPausarSel()">⏸ Pausar</button><button class="tbtn" onclick="cpModificarCant()" style="border-color:var(--amb);color:var(--amb)">✎ Modif.</button><button class="tbtn dng" onclick="cpEliminar()">✖ Eliminar</button><button class="tbtn" onclick="cpMoverSel()">⇄ Mover</button><button class="tbtn" onclick="cpReordenar()" style="border-color:var(--pur);color:var(--pur)">↕ Reordenar</button><button class="tbtn" onclick="printPlanning('sold')" style="background:var(--nav);color:#fff;border-color:var(--nav);margin-left:8px">🖨 Planning Soldadoras</button><button class="tbtn" onclick="printPlanning('tref')" style="background:var(--nav);color:#fff;border-color:var(--nav)">🖨 Planning Trefiladoras</button></div><div class="p-body" style="padding:10px"><div class="cp-wrap"><table id="cpTbl"></table></div></div></div></div>
+</main>
+</div>
+
+<!-- Copy modal -->
+<div id="copyModal" class="moverlay">
+  <div class="mbox">
+    <div class="mhd"><span class="mt">Copiar calendario a otra máquina</span><button class="mx" onclick="closeCopy()">×</button></div>
+    <div class="mbd">
+      <p style="margin-bottom:10px">Copiar configuración de <b id="cpFrom"></b> a:</p>
+      <select id="cpTarget" style="width:100%;padding:6px 8px;font-size:12px;border:1.5px solid var(--bdr2);border-radius:7px"></select>
+    </div>
+    <div class="mft"><button class="tbtn" onclick="closeCopy()">Cancelar</button><button class="tbtn pri" onclick="doCopy()">Copiar</button></div>
+  </div>
+</div>
+<!-- Parada modal -->
+<div id="parModal" class="moverlay">
+  <div class="mbox">
+    <div class="mhd"><span class="mt" id="parTitle">Paradas</span><button class="mx" onclick="closePar()">×</button></div>
+    <div class="mbd">
+      <div id="parList"></div>
+      <div class="par-add">
+        <label>Inicio</label><input type="time" id="parNewS" value="08:00"/>
+        <label>Fin</label><input type="time" id="parNewE" value="09:00"/>
+        <button class="tbtn pri" onclick="addPar()">+ Añadir</button>
+      </div>
+      <div id="parOverflowNote" style="display:none;margin-top:10px;padding:8px 10px;background:var(--amb-l);border:1px solid var(--amb-m);border-radius:7px;font-size:11px;color:#92400E;font-weight:600"></div>
+    </div>
+    <div class="mft"><button class="tbtn pri" onclick="closePar()">Cerrar</button></div>
+  </div>
+</div>
+
+<!-- Material modal -->
+<div id="matModal" class="moverlay">
+  <div class="mbox" style="width:520px">
+    <div class="mhd"><span class="mt" id="matModalTitle">Nuevo material</span><button class="mx" onclick="closeMatModal()">×</button></div>
+    <div class="mbd">
+      <div style="display:grid;grid-template-columns:120px 1fr;gap:10px;align-items:center">
+        <label style="font-size:11px;font-weight:800;color:var(--t3)">Código</label>
+        <input type="text" id="nmCodigo" placeholder="Ej: 5051515050" style="padding:7px 10px;border:1.5px solid var(--bdr2);border-radius:7px;font-family:var(--mo);font-size:12px;outline:none;background:#fff;color:var(--t1)"/>
+        <label style="font-size:11px;font-weight:800;color:var(--t3)">Nombre</label>
+        <input type="text" id="nmNombre" placeholder="Ej: ME 15x15 E Ø5-5 6x2.20" style="padding:7px 10px;border:1.5px solid var(--bdr2);border-radius:7px;font-family:var(--f);font-size:12px;outline:none;background:#fff;color:var(--t1)"/>
+        <label style="font-size:11px;font-weight:800;color:var(--t3)">Velocidad (AT/MIN)</label>
+        <input type="number" id="nmVel" value="0" min="0" step="0.1" style="padding:7px 10px;border:1.5px solid var(--bdr2);border-radius:7px;font-family:var(--mo);font-size:12px;outline:none;background:#fff;color:var(--t1);width:140px" oninput="previewTnh()"/>
+        <label style="font-size:11px;font-weight:800;color:var(--t3)">Kg/ud</label>
+        <input type="number" id="nmKgUd" value="0" min="0" step="0.001" style="padding:7px 10px;border:1.5px solid var(--bdr2);border-radius:7px;font-family:var(--mo);font-size:12px;outline:none;background:#fff;color:var(--t1);width:140px" oninput="previewTnh()"/>
+        <label style="font-size:11px;font-weight:800;color:var(--t3)">% Rendimiento</label>
+        <input type="number" id="nmRend" value="100" min="0" max="200" step="1" style="padding:7px 10px;border:1.5px solid var(--bdr2);border-radius:7px;font-family:var(--mo);font-size:12px;outline:none;background:#fff;color:var(--t1);width:140px"/>
+      </div>
+      <div style="margin-top:14px;padding:10px 14px;background:var(--s2);border:1px solid var(--bdr);border-radius:8px;display:flex;align-items:center;gap:12px">
+        <span style="font-size:11px;font-weight:800;color:var(--t3)">Tn/h (calculada):</span>
+        <span id="nmTnhPreview" style="font-family:var(--mo);font-size:16px;font-weight:800;color:var(--blu)">0.00</span>
+        <span style="font-size:10px;color:var(--t4)">= Vel × Kg/ud × 60 / 1000</span>
+      </div>
+    </div>
+    <div class="mft"><button class="tbtn" onclick="closeMatModal()">Cancelar</button><button class="tbtn pri" onclick="confirmAddMat()">+ Añadir material</button></div>
+  </div>
+</div>
+
+<script>
+(function(){
+
+var GROUPS=[
+  {g:'SOLDADORAS',m:['SOLDADORA 1','SOLDADORA 2','SOLDADORA 4','SOLDADORA 5']},
+  {g:'TREFILADORAS',m:['TREFILADORA 1','TREFILADORA 2','TREFILADORA 3','TREFILADORA 5','TREFILADORA 6','TREFILADORA 7','TREFILADORA 8']}
+];
+var ALL=[];
+GROUPS.forEach(function(g){g.m.forEach(function(m){ALL.push(m);});});
+
+var SHDEF=[
+  {id:'M',nm:'Ma\u00F1ana',icon:'\u2600\uFE0F',s:'06:00',e:'14:00',cls:'sh-m'},
+  {id:'T',nm:'Tarde',icon:'\uD83C\uDF24\uFE0F',s:'14:00',e:'22:00',cls:'sh-t'},
+  {id:'N',nm:'Noche',icon:'\uD83C\uDF19',s:'22:00',e:'06:00',cls:'sh-n'}
+];
+var SHORDER=['M','T','N'];
+var WK=['Dom','Lun','Mar','Mi\u00E9','Jue','Vie','S\u00E1b'];
+var MN=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+
+var MAT_SOLD=[
+  {codigo:'5051515050',nombre:'ME 15x15 E \u00D85-5 6x2.20',vel:12,kgUd:3.2,rend:100},
+  {codigo:'6061515050',nombre:'ME 15x15 E \u00D86-6 6x2.20',vel:10,kgUd:4.6,rend:100},
+  {codigo:'8081515050',nombre:'ME 15x15 E \u00D88-8 6x2.20',vel:7,kgUd:8.1,rend:100},
+  {codigo:'5052020050',nombre:'ME 20x20 E \u00D85-5 6x2.20',vel:14,kgUd:2.4,rend:100},
+  {codigo:'6062020050',nombre:'ME 20x20 E \u00D86-6 6x2.20',vel:11,kgUd:3.5,rend:100},
+  {codigo:'8082020050',nombre:'ME 20x20 E \u00D88-8 6x2.20',vel:8,kgUd:6.1,rend:100},
+  {codigo:'5052030050',nombre:'ME 20x30 E \u00D85-5 6x2.20',vel:15,kgUd:2.0,rend:100},
+  {codigo:'1010151550',nombre:'ME 15x15 E \u00D810-10 6x2.20',vel:5,kgUd:12.6,rend:100},
+  {codigo:'1212151550',nombre:'ME 15x15 E \u00D812-12 6x2.20',vel:3.5,kgUd:18.2,rend:100},
+  {codigo:'5051010240',nombre:'ME 10x10x5x5 600x240',vel:9,kgUd:4.8,rend:100}
+];
+var MAT_TREF=[{codigo:'ALM-040',nombre:'Alambre \u00D84.0',vel:5.0,diametro:4.0,rend:100},{codigo:'ALM-045',nombre:'Alambre \u00D84.5',vel:4.5,diametro:4.5,rend:100},{codigo:'ALM-050',nombre:'Alambre \u00D85.0',vel:4.0,diametro:5.0,rend:100},{codigo:'ALM-055',nombre:'Alambre \u00D85.5',vel:3.5,diametro:5.5,rend:100},{codigo:'ALM-060',nombre:'Alambre \u00D86.0',vel:3.0,diametro:6.0,rend:100},{codigo:'ALM-070',nombre:'Alambre \u00D87.0',vel:2.5,diametro:7.0,rend:100},{codigo:'ALM-080',nombre:'Alambre \u00D88.0',vel:2.0,diametro:8.0,rend:100},{codigo:'ALM-100',nombre:'Alambre \u00D810.0',vel:1.5,diametro:10.0,rend:100},{codigo:'ALM-120',nombre:'Alambre \u00D812.0',vel:1.0,diametro:12.0,rend:100}];
+function isTrefiladora(mac){return mac.indexOf('TREFILADORA')===0;}
+function calcTnh(mat,mac){if(isTrefiladora(mac)){var d=mat.diametro||5.0;var lm=Math.PI/4*Math.pow(d/1000,2)*7850;return mat.vel*lm*3.6;}else{return mat.vel*(mat.kgUd||0)*60/1000;}}
+
+
+var LSK_CAL='fm_cal_v5';
+var LSK_VEL='fm_vel_v2';
+var LSK_CHG='fm_chg_v2';
+var LSK_CP='fm_cp_v2';
+var ST,VEL,CHG,CP_ORDERS;
+try{ST=JSON.parse(localStorage.getItem(LSK_CAL))||{};}catch(x){ST={};}
+try{VEL=JSON.parse(localStorage.getItem(LSK_VEL))||{};}catch(x){VEL={};}
+try{CHG=JSON.parse(localStorage.getItem(LSK_CHG))||{};}catch(x){CHG={};}
+try{CP_ORDERS=JSON.parse(localStorage.getItem(LSK_CP))||{};}catch(x){CP_ORDERS={};}
+function svCal(){localStorage.setItem(LSK_CAL,JSON.stringify(ST));}
+function svVel(){localStorage.setItem(LSK_VEL,JSON.stringify(VEL));}
+function svChg(){localStorage.setItem(LSK_CHG,JSON.stringify(CHG));}
+function svCP(){localStorage.setItem(LSK_CP,JSON.stringify(CP_ORDERS));}
+function ym(y,m){return y+'-'+('0'+(m+1)).slice(-2);}
+function dim(y,m){return new Date(y,m+1,0).getDate();}
+function t2m(t){var p=t.split(':');return parseInt(p[0],10)*60+parseInt(p[1],10);}
+function m2t(m){m=((m%1440)+1440)%1440;var h=Math.floor(m/60);var mn=m%60;return('0'+h).slice(-2)+':'+('0'+mn).slice(-2);}
+function shiftDurMin(sh){var s=t2m(sh.start),e=t2m(sh.end);if(e<=s)e+=1440;return e-s;}
+function paradasMin(paradas,shS,shE){var ss=t2m(shS),se=t2m(shE);if(se<=ss)se+=1440;var tot=0;paradas.forEach(function(p){var ps=t2m(p.start),pe=t2m(p.end);if(pe<=ps)pe+=1440;var cs=Math.max(ps,ss),ce=Math.min(pe,se);if(ce>cs)tot+=(ce-cs);});return tot;}
+
+function ensureCal(y,mi,mac){
+  var k=ym(y,mi);if(!ST[k])ST[k]={};
+  if(!ST[k][mac]){var days=dim(y,mi);ST[k][mac]={};for(var d=1;d<=days;d++){ST[k][mac][d]={};SHDEF.forEach(function(s){ST[k][mac][d][s.id]={start:s.s,end:s.e,active:true,paradas:[]};});}}
+  else{var days=dim(y,mi);for(var d=1;d<=days;d++){if(!ST[k][mac][d]){ST[k][mac][d]={};SHDEF.forEach(function(s){ST[k][mac][d][s.id]={start:s.s,end:s.e,active:true,paradas:[]};});}else{SHDEF.forEach(function(s){if(!ST[k][mac][d][s.id])ST[k][mac][d][s.id]={start:s.s,end:s.e,active:true,paradas:[]};if(!ST[k][mac][d][s.id].paradas)ST[k][mac][d][s.id].paradas=[];});}}}
+  svCal();return k;
+}
+function ensureVel(mac){
+  if(!VEL[mac]){
+    var isSold=mac.indexOf('SOLDADORA')===0;
+    VEL[mac]={tnHora:0,materiales:JSON.parse(JSON.stringify(isSold?MAT_SOLD:MAT_TREF))};
+  }
+  svVel();
+}
+
+/* ════ SCREEN NAV ════ */
+window.goScreen=function(id){
+['cal','vel','chg','nec','necst','cp'].forEach(function(s){document.getElementById('scr-'+s).className='scr'+(s===id?' active':'');document.getElementById('nav-'+s).className='si'+(s===id?' active':'');});
+var t={cal:'Calendario',vel:'Velocidades',chg:'Tiempos de Cambio',nec:'Necesidades PT',necst:'Necesidades ST',cp:'Control Producci\u00F3n'};
+document.getElementById('bc').innerHTML=t[id]+' <span class="sub">\u2014 Ferromallas</span>';
+if(id==='cal')renderCal();else if(id==='vel')renderVel();else if(id==='chg')renderChg();else if(id==='nec')renderNec();else if(id==='necst')renderNecST();else renderCP();
+};
+
+/* ════ SELECTORS ════ */
+function populateMacSelect(el){
+  el.innerHTML='';
+  GROUPS.forEach(function(g){
+    var og=document.createElement('optgroup');og.label=g.g;
+    g.m.forEach(function(m){var o=document.createElement('option');o.value=m;o.textContent=m;og.appendChild(o);});
+    el.appendChild(og);
+  });
+}
+function init(){
+  var now=new Date();
+  populateMacSelect(document.getElementById('selMac'));
+  populateMacSelect(document.getElementById('velMac'));
+  populateMacSelect(document.getElementById('chgMac'));
+  var elY=document.getElementById('selY');elY.innerHTML='';
+  for(var y=now.getFullYear()-2;y<=now.getFullYear()+3;y++){var o=document.createElement('option');o.value=y;o.textContent=y;if(y===now.getFullYear())o.selected=true;elY.appendChild(o);}
+  var elM=document.getElementById('selM');elM.innerHTML='';
+  MN.forEach(function(n,i){var o=document.createElement('option');o.value=i;o.textContent=n;if(i===now.getMonth())o.selected=true;elM.appendChild(o);});
+  populateMacSelect(document.getElementById('cpMac'));
+ renderCal();
+}
+
+/* ════ CALENDAR ════ */
+function curCal(){
+  var y=parseInt(document.getElementById('selY').value,10),mi=parseInt(document.getElementById('selM').value,10),mac=document.getElementById('selMac').value;
+  return{y:y,mi:mi,mac:mac,key:ensureCal(y,mi,mac)};
+}
+window.renderCal=function(){
+  var c=curCal();
+  document.getElementById('status').textContent='Activo: '+c.mac;
+  document.getElementById('calLbl1').textContent=c.mac;
+  document.getElementById('calLbl2').textContent=MN[c.mi]+' '+c.y;
+  buildCalTable(c);
+};
+function buildCalTable(c){
+  var days=dim(c.y,c.mi);var tbl=document.getElementById('calTbl');tbl.innerHTML='';
+  var thead=document.createElement('thead');
+  var r1=document.createElement('tr');
+  var th0=document.createElement('th');th0.className='fix';th0.textContent='D\u00EDa';th0.rowSpan=2;th0.style.verticalAlign='middle';r1.appendChild(th0);
+  SHDEF.forEach(function(s){var th=document.createElement('th');th.colSpan=4;th.className=s.cls;th.textContent=s.icon+' '+s.nm;r1.appendChild(th);});
+  thead.appendChild(r1);
+  var r2=document.createElement('tr');
+  SHDEF.forEach(function(s){['Inicio','Fin','Activo','Paradas'].forEach(function(l){var th=document.createElement('th');th.className=s.cls;th.textContent=l;r2.appendChild(th);});});
+  thead.appendChild(r2);tbl.appendChild(thead);
+  var tbody=document.createElement('tbody');var tot={M:0,T:0,N:0},totPar={M:0,T:0,N:0},totProd={M:0,T:0,N:0};
+  for(var d=1;d<=days;d++){
+    var dow=new Date(c.y,c.mi,d).getDay();var wknd=(dow===0||dow===6);var tr=document.createElement('tr');if(wknd)tr.className='wknd';
+    var td0=document.createElement('td');td0.className='fix';td0.innerHTML=('0'+d).slice(-2)+'<span class="dn">'+WK[dow]+'</span>';tr.appendChild(td0);
+    SHDEF.forEach(function(s){
+      var dd=ST[c.key][c.mac][d][s.id];
+      if(dd.active){tot[s.id]++;var dur=shiftDurMin(dd);var pm=paradasMin(dd.paradas,dd.start,dd.end);totPar[s.id]+=pm;totProd[s.id]+=(dur-pm);}
+      var tdS=document.createElement('td');tdS.className='tdin';var inpS=document.createElement('input');inpS.type='time';inpS.value=dd.start;
+      (function(day,sid){inpS.addEventListener('change',function(){ST[c.key][c.mac][day][sid].start=this.value;svCal();buildCalTable(curCal());});})(d,s.id);
+      tdS.appendChild(inpS);tr.appendChild(tdS);
+      var tdE=document.createElement('td');tdE.className='tdin';var inpE=document.createElement('input');inpE.type='time';inpE.value=dd.end;
+      (function(day,sid){inpE.addEventListener('change',function(){ST[c.key][c.mac][day][sid].end=this.value;svCal();buildCalTable(curCal());});})(d,s.id);
+      tdE.appendChild(inpE);tr.appendChild(tdE);
+      var tdA=document.createElement('td');tdA.className='tdck '+(dd.active?'act':'inact');var chk=document.createElement('input');chk.type='checkbox';chk.checked=dd.active;
+      (function(day,sid){chk.addEventListener('change',function(){ST[c.key][c.mac][day][sid].active=this.checked;svCal();buildCalTable(curCal());});})(d,s.id);
+      tdA.appendChild(chk);tr.appendChild(tdA);
+      var tdP=document.createElement('td');tdP.className='tdpar';var np=dd.paradas.length;var btn=document.createElement('button');btn.className='pbtn'+(np>0?' has':'');
+      if(np>0){btn.innerHTML='\u23F8 <span class="pcnt">'+np+'</span>';}else{btn.textContent='+';}
+      (function(day,sid){btn.addEventListener('click',function(){openPar(day,sid);});})(d,s.id);
+      tdP.appendChild(btn);tr.appendChild(tdP);
+    });
+    tbody.appendChild(tr);
+  }
+  var sr=document.createElement('tr');sr.className='summary';var std=document.createElement('td');std.className='fix';std.innerHTML='Resumen<br>mensual';sr.appendChild(std);
+  SHDEF.forEach(function(s){var td=document.createElement('td');td.colSpan=4;var hrs=Math.floor(totProd[s.id]/60);var mins=totProd[s.id]%60;td.innerHTML=tot[s.id]+' d\u00EDas activos<br>'+totPar[s.id]+' min paradas<br>'+hrs+'h '+('0'+mins).slice(-2)+'m productivas';sr.appendChild(td);});
+  tbody.appendChild(sr);tbl.appendChild(tbody);
+}
+
+/* ════ PARADA MODAL ════ */
+var parCtx={};
+window.openPar=function(day,sid){
+  var c=curCal();parCtx={key:c.key,mac:c.mac,day:day,sid:sid,y:c.y,mi:c.mi};
+  var sdef=null;SHDEF.forEach(function(s){if(s.id===sid)sdef=s;});
+  document.getElementById('parTitle').textContent='Paradas \u00B7 '+c.mac+' \u00B7 D\u00EDa '+day+' \u00B7 '+sdef.nm;
+  var dd=ST[c.key][c.mac][day][sid];
+  document.getElementById('parNewS').value=dd.start;document.getElementById('parNewE').value=m2t(t2m(dd.start)+60);
+  document.getElementById('parOverflowNote').style.display='none';renderParList();
+  document.getElementById('parModal').classList.add('open');
+};
+window.closePar=function(){document.getElementById('parModal').classList.remove('open');renderCal();};
+function renderParList(){
+  var dd=ST[parCtx.key][parCtx.mac][parCtx.day][parCtx.sid];var box=document.getElementById('parList');box.innerHTML='';
+  if(dd.paradas.length===0){box.innerHTML='<div class="par-empty">No hay paradas programadas</div>';return;}
+  dd.paradas.forEach(function(p,i){
+    var ps=t2m(p.start),pe=t2m(p.end);if(pe<=ps)pe+=1440;var durM=pe-ps;var h=Math.floor(durM/60),mn=durM%60;
+    var shEnd=t2m(dd.end),shStart=t2m(dd.start);if(shEnd<=shStart)shEnd+=1440;var overflow=pe>shEnd;
+    var div=document.createElement('div');div.className='par-item';
+    div.innerHTML='<span class="pi-time">'+p.start+' \u2192 '+p.end+'</span><span class="pi-dur">'+h+'h '+('0'+mn).slice(-2)+'m</span>'+(overflow?'<span class="pi-over">\u26A0 Desborda</span>':'')+'<button class="pi-del" data-idx="'+i+'">\u00D7</button>';
+    div.querySelector('.pi-del').addEventListener('click',function(){dd.paradas.splice(parseInt(this.getAttribute('data-idx'),10),1);svCal();renderParList();});
+    box.appendChild(div);
+  });
+}
+window.addPar=function(){
+  var ps=document.getElementById('parNewS').value,pe=document.getElementById('parNewE').value;if(!ps||!pe){alert('Indica hora inicio y fin');return;}
+  var c=parCtx;var dd=ST[c.key][c.mac][c.day][c.sid];
+  var shEndM=t2m(dd.end),shStartM=t2m(dd.start);if(shEndM<=shStartM)shEndM+=1440;
+  var peM=t2m(pe),psM=t2m(ps);if(peM<=psM)peM+=1440;
+  dd.paradas.push({start:ps,end:pe});
+  var overflowNote='';
+  if(peM>shEndM){
+    var overflowStart=m2t(shEndM);var overflowEnd=pe;var overflowMin=peM-shEndM;
+    var sidIdx=SHORDER.indexOf(c.sid);var nextDay=c.day;var nextSid;
+    if(sidIdx<2){nextSid=SHORDER[sidIdx+1];}else{nextSid=SHORDER[0];nextDay=c.day+1;}
+    var totalDays=dim(c.y,c.mi);
+    if(nextDay<=totalDays){ensureCal(c.y,c.mi,c.mac);var nextDD=ST[c.key][c.mac][nextDay];
+      if(nextDD&&nextDD[nextSid]){nextDD[nextSid].paradas.push({start:overflowStart,end:overflowEnd});
+      var h2=Math.floor(overflowMin/60),mn2=overflowMin%60;var sdef2=null;SHDEF.forEach(function(s){if(s.id===nextSid)sdef2=s;});
+      overflowNote='\u26A0 '+h2+'h '+('0'+mn2).slice(-2)+'m trasladados al turno de '+sdef2.nm+(nextDay!==c.day?' (d\u00EDa '+nextDay+')':'');}}
+    else{overflowNote='\u26A0 La parada desborda m\u00E1s all\u00E1 del mes.';}
+  }
+  svCal();renderParList();
+  var noteEl=document.getElementById('parOverflowNote');if(overflowNote){noteEl.textContent=overflowNote;noteEl.style.display='block';}else{noteEl.style.display='none';}
+};
+
+/* ════ CAL ACTIONS ════ */
+window.doReset=function(){var c=curCal();if(!confirm('\u00BFResetear '+c.mac+'?'))return;delete ST[c.key][c.mac];svCal();ensureCal(c.y,c.mi,c.mac);renderCal();};
+window.doDefaults=function(){var c=curCal();var days=dim(c.y,c.mi);for(var d=1;d<=days;d++){SHDEF.forEach(function(s){ST[c.key][c.mac][d][s.id]={start:s.s,end:s.e,active:true,paradas:[]};});}svCal();renderCal();};
+window.doExport=function(){var data={calendario:ST,velocidades:VEL,cambios:CHG,cpOrd:CP_ORDERS};var b=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='Ferromallas_Config.json';a.click();};
+window.doImport=function(ev){var f=ev.target.files&&ev.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var d=JSON.parse(r.result);if(d.calendario)ST=d.calendario;if(d.velocidades)VEL=d.velocidades;if(d.cambios)CHG=d.cambios;if(d.cpOrd)CP_ORDERS=d.cpOrd;svCal();svVel();svChg();svCP();renderCal();}catch(e){alert('JSON inv\u00E1lido: '+e.message);}};r.readAsText(f);ev.target.value='';};
+window.openCopy=function(){var mac=document.getElementById('selMac').value;document.getElementById('cpFrom').textContent=mac;var t=document.getElementById('cpTarget');t.innerHTML='';ALL.forEach(function(m){if(m!==mac){var o=document.createElement('option');o.value=m;o.textContent=m;t.appendChild(o);}});document.getElementById('copyModal').classList.add('open');};
+window.closeCopy=function(){document.getElementById('copyModal').classList.remove('open');};
+window.doCopy=function(){var c=curCal();var target=document.getElementById('cpTarget').value;if(!target)return;ensureCal(c.y,c.mi,target);ST[c.key][target]=JSON.parse(JSON.stringify(ST[c.key][c.mac]));svCal();closeCopy();alert('Copiado a '+target);};
+
+/* ════ VELOCIDADES SCREEN ════ */
+window.renderVel=function(){
+  var mac=document.getElementById('velMac').value;
+  ensureVel(mac);
+  document.getElementById('velMacLbl').textContent=mac;
+  renderKPIs(mac);
+  renderMatTable(mac);
+};
+
+function renderKPIs(mac){
+  var d=VEL[mac];
+  var box=document.getElementById('kpiArea');
+  box.innerHTML='<div class="kpi-row" style="grid-template-columns:minmax(220px,280px)">'+
+    '<div class="kpi-card">'+
+      '<div class="kpi-top"><div class="kpi-icon blu">\u26A1</div><div><div class="kpi-label">Velocidad Tn/Hora</div></div></div>'+
+      '<div class="kpi-val"><input type="number" id="kpiTnHora" value="'+d.tnHora+'" min="0" step="0.01"/><span class="unit">Tn/h</span></div>'+
+    '</div>'+
+  '</div>';
+
+  document.getElementById('kpiTnHora').addEventListener('input',function(){
+    var v=parseFloat(this.value);if(isNaN(v)||v<0)v=0;
+    VEL[mac].tnHora=v;svVel();
+  });
+}
+
+/* ════ MATERIALS TABLE ════ */
+function renderMatTable(mac){var isTref=isTrefiladora(mac);var mats=VEL[mac].materiales;var tbl=document.getElementById('matTbl');tbl.innerHTML='';var thead=document.createElement('thead');var hr=document.createElement('tr');var headers=isTref?['#','C\u00F3digo','Nombre','Vel(m/s)','Di\u00E1m(mm)','Tn/h','% OEE','']:['#','C\u00F3digo','Nombre','Vel(AT/MIN)','Tn/h','% OEE',''];headers.forEach(function(h){var th=document.createElement('th');th.textContent=h;hr.appendChild(th);});thead.appendChild(hr);tbl.appendChild(thead);var tbody=document.createElement('tbody');mats.forEach(function(mat,i){var tr=document.createElement('tr');tr.appendChild(Object.assign(document.createElement('td'),{textContent:i+1,style:'text-align:center;color:var(--t4);font-family:var(--mo);font-size:10px'}));var td1=document.createElement('td');var i1=document.createElement('input');i1.type='text';i1.value=mat.codigo;i1.className='mono';i1.style.cssText='text-align:left;width:120px';(function(x){i1.onchange=function(){VEL[mac].materiales[x].codigo=this.value;svVel();};})(i);td1.appendChild(i1);tr.appendChild(td1);var td2=document.createElement('td');var i2=document.createElement('input');i2.type='text';i2.value=mat.nombre;i2.style.width='260px';(function(x){i2.onchange=function(){VEL[mac].materiales[x].nombre=this.value;svVel();};})(i);td2.appendChild(i2);tr.appendChild(td2);var td3=document.createElement('td');var i3=document.createElement('input');i3.type='number';i3.value=mat.vel;i3.className='mono';i3.step='0.1';i3.min='0';i3.style.width='80px';(function(x){i3.oninput=function(){VEL[mac].materiales[x].vel=parseFloat(this.value)||0;svVel();updateTnh(x,mac);};})(i);td3.appendChild(i3);tr.appendChild(td3);if(isTref){var td3b=document.createElement('td');var i3b=document.createElement('input');i3b.type='number';i3b.value=mat.diametro||5;i3b.className='mono';i3b.step='0.1';i3b.min='0.1';i3b.style.width='80px';(function(x){i3b.oninput=function(){VEL[mac].materiales[x].diametro=parseFloat(this.value)||5;svVel();updateTnh(x,mac);};})(i);td3b.appendChild(i3b);tr.appendChild(td3b);}var td5=document.createElement('td');var tnh=calcTnh(mat,mac);var sp=document.createElement('span');sp.className='calc';sp.id='tnh_'+i;sp.textContent=tnh.toFixed(2);td5.appendChild(sp);tr.appendChild(td5);var td6=document.createElement('td');var i6=document.createElement('input');i6.type='number';i6.value=mat.rend;i6.className='mono';i6.step='1';i6.min='0';i6.max='200';i6.style.width='70px';(function(x){i6.oninput=function(){VEL[mac].materiales[x].rend=parseFloat(this.value)||0;svVel();};})(i);td6.appendChild(i6);tr.appendChild(td6);var td7=document.createElement('td');td7.style.textAlign='center';var db=document.createElement('button');db.className='del-btn';db.textContent='\u00D7';(function(x){db.onclick=function(){if(confirm('\u00BFEliminar?')){VEL[mac].materiales.splice(x,1);svVel();renderMatTable(mac);}};})(i);td7.appendChild(db);tr.appendChild(td7);tbody.appendChild(tr);});tbl.appendChild(tbody);}
+function updateTnh(idx,mac){var m=VEL[mac].materiales[idx];var tnh=calcTnh(m,mac);var el=document.getElementById('tnh_'+idx);if(el)el.textContent=tnh.toFixed(2);}
+window.addMat=function(){var mac=document.getElementById('velMac').value;var isTref=isTrefiladora(mac);document.getElementById('matModalTitle').textContent='Nuevo material \u00B7 '+mac;var mbd=document.querySelector('#matModal .mbd');var vL=isTref?'Vel(m/s)':'Vel(AT/MIN)';var sI='padding:7px 10px;border:1.5px solid var(--bdr2);border-radius:7px;font-family:var(--mo);font-size:12px;outline:none;background:#fff;color:var(--t1)';var sL='font-size:11px;font-weight:800;color:var(--t3)';var h='<div style="display:grid;grid-template-columns:120px 1fr;gap:10px;align-items:center"><label style="'+sL+'">C\u00F3digo</label><input type="text" id="nmCodigo" style="'+sI+'"/><label style="'+sL+'">Nombre</label><input type="text" id="nmNombre" style="'+sI+';font-family:var(--f)"/><label style="'+sL+'">'+vL+'</label><input type="number" id="nmVel" value="0" min="0" step="0.1" style="'+sI+';width:140px" oninput="previewTnh()"/>';if(isTref)h+='<label style="'+sL+'">Di\u00E1m(mm)</label><input type="number" id="nmDiametro" value="5" min="0.1" step="0.1" style="'+sI+';width:140px" oninput="previewTnh()"/>';h+='<label style="'+sL+'">%Rend</label><input type="number" id="nmRend" value="100" min="0" max="200" step="1" style="'+sI+';width:140px"/></div><div style="margin-top:14px;padding:10px 14px;background:var(--s2);border:1px solid var(--bdr);border-radius:8px;display:flex;align-items:center;gap:12px"><span style="'+sL+'">Tn/h:</span><span id="nmTnhPreview" style="font-family:var(--mo);font-size:16px;font-weight:800;color:var(--blu)">0.00</span></div>';mbd.innerHTML=h;document.getElementById('matModal').classList.add('open');};
+window.closeMatModal=function(){
+  document.getElementById('matModal').classList.remove('open');
+};
+window.previewTnh=function(){var mac=document.getElementById('velMac').value;var v=parseFloat(document.getElementById('nmVel').value)||0;var tnh=0;if(isTrefiladora(mac)){var dEl=document.getElementById('nmDiametro');var d=dEl?parseFloat(dEl.value)||5:5;var lm=Math.PI/4*Math.pow(d/1000,2)*7850;tnh=v*lm*3.6;}else{tnh=v*5*60/1000;}document.getElementById('nmTnhPreview').textContent=tnh.toFixed(2);};
+window.confirmAddMat=function(){var mac=document.getElementById('velMac').value;ensureVel(mac);var cod=document.getElementById('nmCodigo').value.trim();var nom=document.getElementById('nmNombre').value.trim();var vel=parseFloat(document.getElementById('nmVel').value)||0;var rend=parseFloat(document.getElementById('nmRend').value)||100;if(!cod&&!nom){alert('Rellena c\u00F3digo o nombre.');return;}var nm;if(isTrefiladora(mac)){var dEl=document.getElementById('nmDiametro');var dia=dEl?parseFloat(dEl.value)||5:5;nm={codigo:cod,nombre:nom,vel:vel,diametro:dia,rend:rend};}else{nm={codigo:cod,nombre:nom,vel:vel,kgUd:5,rend:rend};}VEL[mac].materiales.push(nm);svVel();renderMatTable(mac);closeMatModal();};
+function buildChgDefaults(){var R=[];for(var i=1;i<16;i++){var f=!!(i&1),d=!!(i&2),a=!!(i&4),l=!!(i&8);var n=0;if(f)n+=30;if(d)n+=25;if(a)n+=15;if(l)n+=10;var c=(f?1:0)+(d?1:0)+(a?1:0)+(l?1:0);if(c>=2)n+=10;if(c>=3)n+=10;if(c===4)n+=10;R.push({formato:f,diametro:d,ancho:a,largo:l,minutos:n});}return R;}
+function ensureChg(m){if(isTrefiladora(m)){if(!CHG[m]||(!CHG[m].diametroMin&&CHG[m].diametroMin!==0))CHG[m]={diametroMin:25};svChg();return;}if(!CHG[m])CHG[m]={matriz:buildChgDefaults()};svChg();}
+function getChgFilt(m){var R=CHG[m].matriz,ff=document.getElementById("chgFiltF").value,fd=document.getElementById("chgFiltD").value,fa=document.getElementById("chgFiltA").value,fl=document.getElementById("chgFiltL").value,o=[];R.forEach(function(r,i){if(ff!==""&&(r.formato?(ff!=="1"):(ff!=="0")))return;if(fd!==""&&(r.diametro?(fd!=="1"):(fd!=="0")))return;if(fa!==""&&(r.ancho?(fa!=="1"):(fa!=="0")))return;if(fl!==""&&(r.largo?(fl!=="1"):(fl!=="0")))return;o.push({row:r,idx:i});});return o;}
+window.renderChg=function(){var m=document.getElementById("chgMac").value;ensureChg(m);document.getElementById("chgMacLbl").textContent=m;if(isTrefiladora(m)){var T=document.getElementById("chgTbl");T.innerHTML="";var hd=document.createElement("thead"),hr=document.createElement("tr");["Tipo de cambio","Aplica","Minutos"].forEach(function(h){var t=document.createElement("th");t.textContent=h;hr.appendChild(t);});hd.appendChild(hr);T.appendChild(hd);var tb=document.createElement("tbody"),tr=document.createElement("tr");var td0=document.createElement("td");td0.innerHTML='<span class="chg-tag td">Cambio di\u00E1metro</span>';tr.appendChild(td0);var td1=document.createElement("td");td1.innerHTML='<span class="chg-badge y">\u2713</span>';tr.appendChild(td1);var td2=document.createElement("td");var inp=document.createElement("input");inp.type="number";inp.min="0";inp.step="1";inp.value=CHG[m].diametroMin||25;(function(mac){inp.addEventListener("input",function(){CHG[mac].diametroMin=parseFloat(this.value)||0;svChg();});})(m);td2.appendChild(inp);tr.appendChild(td2);tb.appendChild(tr);T.appendChild(tb);return;}applyChgFilter();};
+window.applyChgFilter=function(){var m=document.getElementById("chgMac").value;if(!m)return;ensureChg(m);var f=getChgFilt(m);renderChgTable(m,f);};
+window.clearChgFilters=function(){["chgFiltF","chgFiltD","chgFiltA","chgFiltL"].forEach(function(id){document.getElementById(id).value="";});applyChgFilter();};
+function chgTags(r){var h="";if(r.formato)h+='<span class="chg-tag tf">Fmt</span>';if(r.diametro)h+='<span class="chg-tag td">Dia</span>';if(r.ancho)h+='<span class="chg-tag ta">Anc</span>';if(r.largo)h+='<span class="chg-tag tl">Lar</span>';return h;}
+function chgYn(v){return '<span class="chg-badge '+(v?"y":"n")+'">'+(v?"\u2713":"\u2013")+'</span>';}
+function renderChgTable(m,F){var T=document.getElementById("chgTbl");T.innerHTML="";var hd=document.createElement("thead"),hr=document.createElement("tr");["Comb.","Formato","Diam.","Ancho","Largo","Min"].forEach(function(h){var t=document.createElement("th");t.textContent=h;hr.appendChild(t);});hd.appendChild(hr);T.appendChild(hd);var tb=document.createElement("tbody");F.forEach(function(it){var r=it.row,ii=it.idx,tr=document.createElement("tr"),td0=document.createElement("td");td0.innerHTML=chgTags(r);tr.appendChild(td0);[r.formato,r.diametro,r.ancho,r.largo].forEach(function(v){var td=document.createElement("td");td.innerHTML=chgYn(v);tr.appendChild(td);});var td5=document.createElement("td"),inp=document.createElement("input");inp.type="number";inp.min="0";inp.step="1";inp.value=r.minutos;(function(idx){inp.addEventListener("input",function(){CHG[m].matriz[idx].minutos=parseFloat(this.value)||0;svChg();renderChgKpis(m,getChgFilt(m));});})(ii);td5.appendChild(inp);tr.appendChild(td5);tb.appendChild(tr);});T.appendChild(tb);}
+window.resetChgDefaults=function(){var m=document.getElementById("chgMac").value;if(isTrefiladora(m)){CHG[m]={diametroMin:25};}else{CHG[m]={matriz:buildChgDefaults()};}svChg();renderChg();};
+var NEC_DATA=[{cod:"5051515050",nom:"ME 15x15 D5",est:"MTS",ventas:[120,135,110,128,145,130,125,140,138,132,150,142],prevIAmes:138,stTotal:120,stRes:80,planif:60,pedidosCartera:[{num:"PV-0301",fCrea:"2026-03-10",fEntr:"2026-05-20",cantPend:80},{num:"PV-0355",fCrea:"2026-03-22",fEntr:"2026-06-05",cantPend:95},{num:"PV-0410",fCrea:"2026-04-05",fEntr:"2026-06-20",cantPend:70},{num:"PV-0512",fCrea:"2026-05-02",fEntr:"2026-07-10",cantPend:60},{num:"PV-0558",fCrea:"2026-05-10",fEntr:"2026-07-25",cantPend:45},{num:"PV-0604",fCrea:"2026-05-15",fEntr:"2026-08-12",cantPend:50},{num:"PV-0671",fCrea:"2026-05-18",fEntr:"2026-09-05",cantPend:35}],ordenes:[{num:"OF-0801",cant:40,fIni:"2026-05-16T06:00",fFin:"2026-05-18T14:00"},{num:"OF-0812",cant:20,fIni:"2026-05-19T06:00",fFin:"2026-05-20T10:00"}]},{cod:"6061515050",nom:"ME 15x15 D6",est:"MTS",ventas:[95,88,102,97,91,105,100,93,98,104,96,108],prevIAmes:101,stTotal:50,stRes:40,planif:20,pedidosCartera:[{num:"PV-0320",fCrea:"2026-03-15",fEntr:"2026-05-25",cantPend:70},{num:"PV-0388",fCrea:"2026-04-01",fEntr:"2026-06-10",cantPend:60},{num:"PV-0455",fCrea:"2026-04-20",fEntr:"2026-07-05",cantPend:40},{num:"PV-0530",fCrea:"2026-05-08",fEntr:"2026-08-01",cantPend:55},{num:"PV-0610",fCrea:"2026-05-14",fEntr:"2026-08-20",cantPend:30},{num:"PV-0685",fCrea:"2026-05-17",fEntr:"2026-09-15",cantPend:45}],ordenes:[{num:"OF-0815",cant:20,fIni:"2026-05-17T06:00",fFin:"2026-05-19T10:00"}]},{cod:"8081515050",nom:"ME 15x15 D8",est:"MTS",ventas:[60,55,70,65,58,72,68,62,75,64,73,69],prevIAmes:67,stTotal:180,stRes:40,planif:30,pedidosCartera:[{num:"PV-0345",fCrea:"2026-03-18",fEntr:"2026-06-15",cantPend:80},{num:"PV-0420",fCrea:"2026-04-08",fEntr:"2026-07-01",cantPend:55},{num:"PV-0498",fCrea:"2026-04-25",fEntr:"2026-07-20",cantPend:40},{num:"PV-0575",fCrea:"2026-05-12",fEntr:"2026-08-15",cantPend:65},{num:"PV-0650",fCrea:"2026-05-16",fEntr:"2026-09-10",cantPend:30}],ordenes:[{num:"OF-0820",cant:30,fIni:"2026-05-18T06:00",fFin:"2026-05-21T08:00"}]},{cod:"5052020050",nom:"ME 20x20 D5",est:"MTS",ventas:[80,75,85,78,90,82,88,79,84,92,86,81],prevIAmes:84,stTotal:30,stRes:25,planif:10,pedidosCartera:[{num:"PV-0360",fCrea:"2026-03-25",fEntr:"2026-05-22",cantPend:60},{num:"PV-0422",fCrea:"2026-04-10",fEntr:"2026-06-15",cantPend:50},{num:"PV-0515",fCrea:"2026-05-03",fEntr:"2026-07-08",cantPend:35},{num:"PV-0590",fCrea:"2026-05-13",fEntr:"2026-08-05",cantPend:48},{num:"PV-0660",fCrea:"2026-05-17",fEntr:"2026-09-01",cantPend:42},{num:"PV-0720",fCrea:"2026-05-18",fEntr:"2026-09-20",cantPend:25}],ordenes:[{num:"OF-0825",cant:10,fIni:"2026-05-20T06:00",fFin:"2026-05-22T12:00"}]},{cod:"6062020050",nom:"ME 20x20 D6",est:"MTS",ventas:[45,50,42,48,55,47,52,44,56,49,53,51],prevIAmes:50,stTotal:140,stRes:30,planif:25,pedidosCartera:[{num:"PV-0378",fCrea:"2026-03-28",fEntr:"2026-06-30",cantPend:55},{num:"PV-0465",fCrea:"2026-04-22",fEntr:"2026-07-15",cantPend:35},{num:"PV-0545",fCrea:"2026-05-06",fEntr:"2026-08-10",cantPend:40},{num:"PV-0625",fCrea:"2026-05-15",fEntr:"2026-09-05",cantPend:28}],ordenes:[{num:"OF-0830",cant:25,fIni:"2026-05-15T06:00",fFin:"2026-05-17T14:00"}]},{cod:"8082020050",nom:"ME 20x20 D8",est:"MTS",ventas:[30,28,35,32,38,34,36,29,33,37,31,40],prevIAmes:34,stTotal:10,stRes:5,planif:0,pedidosCartera:[{num:"PV-0395",fCrea:"2026-04-02",fEntr:"2026-05-18",cantPend:40},{num:"PV-0480",fCrea:"2026-04-24",fEntr:"2026-06-25",cantPend:25},{num:"PV-0562",fCrea:"2026-05-10",fEntr:"2026-07-30",cantPend:30},{num:"PV-0640",fCrea:"2026-05-16",fEntr:"2026-08-25",cantPend:20},{num:"PV-0710",fCrea:"2026-05-18",fEntr:"2026-09-20",cantPend:15}],ordenes:[]},{cod:"5052030050",nom:"ME 20x30 D5",est:"MTS",ventas:[70,65,72,68,74,71,66,78,73,69,76,80],prevIAmes:72,stTotal:160,stRes:35,planif:28,pedidosCartera:[{num:"PV-0402",fCrea:"2026-04-04",fEntr:"2026-05-28",cantPend:50},{num:"PV-0430",fCrea:"2026-04-12",fEntr:"2026-06-25",cantPend:40},{num:"PV-0525",fCrea:"2026-05-05",fEntr:"2026-07-12",cantPend:35},{num:"PV-0600",fCrea:"2026-05-14",fEntr:"2026-08-08",cantPend:45},{num:"PV-0680",fCrea:"2026-05-17",fEntr:"2026-09-02",cantPend:30}],ordenes:[{num:"OF-0835",cant:28,fIni:"2026-05-21T06:00",fFin:"2026-05-23T10:00"}]},{cod:"1010151550",nom:"ME 15x15 D10",est:"MTS",ventas:[25,22,28,30,26,24,29,27,31,23,32,28],prevIAmes:27,stTotal:75,stRes:15,planif:10,pedidosCartera:[{num:"PV-0415",fCrea:"2026-04-07",fEntr:"2026-06-12",cantPend:35},{num:"PV-0505",fCrea:"2026-05-01",fEntr:"2026-07-18",cantPend:20},{num:"PV-0585",fCrea:"2026-05-12",fEntr:"2026-08-22",cantPend:28},{num:"PV-0665",fCrea:"2026-05-17",fEntr:"2026-09-15",cantPend:18}],ordenes:[{num:"OF-0840",cant:10,fIni:"2026-05-22T06:00",fFin:"2026-05-24T08:00"}]},{cod:"1212151550",nom:"ME 15x15 D12",est:"MTS",ventas:[15,18,12,20,16,14,19,17,21,13,22,20],prevIAmes:18,stTotal:50,stRes:10,planif:8,pedidosCartera:[{num:"PV-0440",fCrea:"2026-04-15",fEntr:"2026-06-20",cantPend:25},{num:"PV-0520",fCrea:"2026-05-04",fEntr:"2026-07-25",cantPend:15},{num:"PV-0605",fCrea:"2026-05-14",fEntr:"2026-08-18",cantPend:20},{num:"PV-0695",fCrea:"2026-05-18",fEntr:"2026-09-30",cantPend:12}],ordenes:[{num:"OF-0845",cant:8,fIni:"2026-05-23T06:00",fFin:"2026-05-25T10:00"}]},{cod:"5051010240",nom:"ME 10x10 D5",est:"MTS",ventas:[55,50,58,52,60,54,57,61,53,59,56,62],prevIAmes:56,stTotal:130,stRes:28,planif:20,pedidosCartera:[{num:"PV-0450",fCrea:"2026-04-18",fEntr:"2026-06-08",cantPend:70},{num:"PV-0535",fCrea:"2026-05-07",fEntr:"2026-07-02",cantPend:45},{num:"PV-0615",fCrea:"2026-05-15",fEntr:"2026-08-05",cantPend:38},{num:"PV-0690",fCrea:"2026-05-17",fEntr:"2026-09-01",cantPend:32},{num:"PV-0730",fCrea:"2026-05-18",fEntr:"2026-09-25",cantPend:22}],ordenes:[{num:"OF-0850",cant:20,fIni:"2026-05-19T06:00",fFin:"2026-05-21T12:00"}]},{cod:"6063030050",nom:"ME 30x30 D6",est:"MTO",ventas:[],prevIAmes:0,stTotal:20,stRes:20,planif:15,pedidosCartera:[],ordenes:[],pedidos:[{num:"PV-0412",cant:40,res:12,plan:10,fEntr:"2026-05-25",ordenes:[{num:"OF-0860",cant:10,fIni:"2026-05-16T06:00",fFin:"2026-05-18T10:00"}]},{num:"PV-0478",cant:25,res:5,plan:5,fEntr:"2026-06-10",ordenes:[{num:"OF-0862",cant:5,fIni:"2026-05-20T06:00",fFin:"2026-05-22T08:00"}]},{num:"PV-0501",cant:20,res:3,plan:0,fEntr:"2026-07-01",ordenes:[]},{num:"PV-0580",cant:30,res:0,plan:0,fEntr:"2026-08-10",ordenes:[]},{num:"PV-0670b",cant:15,res:0,plan:0,fEntr:"2026-09-15",ordenes:[]}]},{cod:"8083030050",nom:"ME 30x30 D8",est:"MTO",ventas:[],prevIAmes:0,stTotal:10,stRes:10,planif:8,pedidosCartera:[],ordenes:[],pedidos:[{num:"PV-0389",cant:35,res:6,plan:5,fEntr:"2026-05-20",ordenes:[{num:"OF-0870",cant:5,fIni:"2026-05-15T06:00",fFin:"2026-05-17T10:00"}]},{num:"PV-0445",cant:25,res:4,plan:3,fEntr:"2026-06-30",ordenes:[{num:"OF-0872",cant:3,fIni:"2026-05-22T06:00",fFin:"2026-05-24T08:00"}]},{num:"PV-0550",cant:20,res:0,plan:0,fEntr:"2026-07-25",ordenes:[]},{num:"PV-0645",cant:18,res:0,plan:0,fEntr:"2026-09-05",ordenes:[]}]},{cod:"1010202050",nom:"ME 20x20 D10",est:"MTO",ventas:[],prevIAmes:0,stTotal:15,stRes:15,planif:10,pedidosCartera:[],ordenes:[],pedidos:[{num:"PV-0423",cant:30,res:10,plan:8,fEntr:"2026-05-28",ordenes:[{num:"OF-0880",cant:8,fIni:"2026-05-18T06:00",fFin:"2026-05-20T10:00"}]},{num:"PV-0490",cant:20,res:5,plan:2,fEntr:"2026-07-15",ordenes:[]},{num:"PV-0570",cant:25,res:0,plan:0,fEntr:"2026-08-20",ordenes:[]},{num:"PV-0660b",cant:12,res:0,plan:0,fEntr:"2026-09-30",ordenes:[]}]},{cod:"1212202050",nom:"ME 20x20 D12",est:"MTO",ventas:[],prevIAmes:0,stTotal:5,stRes:5,planif:0,pedidosCartera:[],ordenes:[],pedidos:[{num:"PV-0510",cant:40,res:5,plan:0,fEntr:"2026-06-05",ordenes:[]},{num:"PV-0595",cant:22,res:0,plan:0,fEntr:"2026-07-20",ordenes:[]},{num:"PV-0675",cant:18,res:0,plan:0,fEntr:"2026-08-30",ordenes:[]},{num:"PV-0740",cant:15,res:0,plan:0,fEntr:"2026-09-28",ordenes:[]}]}];
+var necHeadBuilt=false,nextOF=900,lastNecRows=[];
+var NEC_COLS=["Sel.","Material","Nombre","Estrat.","Pedido","Prev.Mensual","Prev.Mensual IA","Cartera","Stock Total","Stock Reserv.","Stock Libre","Planificado","Prop.Fab.","Prop.Fab.IA","F.Rotura"];
+var NEC_KEYS=["_sel","cod","nom","est","ped","prevMenPror","prevIAPror","cartera","stTotal","stRes","stLibre","planif","prop","propIA","fRotura"];
+function initNecFecha(){var d=new Date();d.setMonth(d.getMonth()+1);d.setDate(0);document.getElementById("necFecha").value=d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);}
+function diasHF(){var v=document.getElementById("necFecha").value;if(!v)return 30;var h=new Date();h.setHours(0,0,0,0);var f=new Date(v+"T00:00:00");var d=Math.ceil((f-h)/864e5);return d>0?d:1;}
+function diasDM(){var v=document.getElementById("necFecha").value;if(!v)return 30;var f=new Date(v+"T00:00:00");return new Date(f.getFullYear(),f.getMonth()+1,0).getDate();}
+function cPr(V,n){var a=V.slice(-n),s=0;a.forEach(function(v){s+=v;});return a.length?Math.round(s/a.length):0;}
+function nv(v){var c=v>0?"pos":v<0?"neg":"zero";return '<span class="nv '+c+'">'+v.toLocaleString()+'</span>';}
+function calcFR(m){var s=Math.max(0,m.stTotal-m.stRes),p=(m.pedidosCartera||[]).slice().sort(function(a,b){return a.fEntr<b.fEntr?-1:1;});for(var i=0;i<p.length;i++){s-=p[i].cantPend;if(s<0)return p[i].fEntr;}return "";}
+function fmtDT(iso){if(!iso)return"\u2014";var d=new Date(iso);if(isNaN(d.getTime()))return iso;return ("0"+d.getDate()).slice(-2)+"/"+("0"+(d.getMonth()+1)).slice(-2)+"/"+d.getFullYear()+" "+("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2);}
+function initNecHead(){if(necHeadBuilt)return;necHeadBuilt=true;var T=document.getElementById("necTbl"),hd=document.createElement("thead"),hr=document.createElement("tr");NEC_COLS.forEach(function(h){var t=document.createElement("th");t.textContent=h;hr.appendChild(t);});hd.appendChild(hr);var fr=document.createElement("tr");fr.className="filt-row";NEC_COLS.forEach(function(h,i){var t=document.createElement("th");if(i===0){t.innerHTML="";}else{var inp=document.createElement("input");inp.type="text";inp.placeholder="\uD83D\uDD0D";inp.id="ncf_"+i;inp.addEventListener("input",function(){renderNecBody();});t.appendChild(inp);}fr.appendChild(t);});hd.appendChild(fr);T.appendChild(hd);T.addEventListener("click",function(e){var btn=e.target.closest(".exp-btn");if(!btn)return;var p=btn.nextElementSibling;if(p&&p.classList.contains("exp-panel"))p.classList.toggle("open");});}
+window.renderNec=function(){initNecHead();renderNecBody();};
+window.recalcNec=function(){renderNecBody();};
+window.renderNecBody=function(){var ms=parseInt(document.getElementById("necMeses").value)||5,fs=document.getElementById("necStrat").value,oP=document.getElementById("necFiltProp").checked,oI=document.getElementById("necFiltPropIA").checked,fF=document.getElementById("necFecha").value,di=diasHF(),dm=diasDM(),ra=di/dm,rows=[],uid=0;NEC_DATA.forEach(function(m){if(fs&&m.est!==fs)return;if(m.est==="MTS"){var pm=cPr(m.ventas,ms),pp=Math.round(pm*ra),ip=Math.round(m.prevIAmes*ra),sl=Math.max(0,m.stTotal-m.stRes);var filtPed=(m.pedidosCartera||[]).filter(function(p){return !fF||p.fEntr<=fF;});var ct=0;filtPed.forEach(function(p){ct+=p.cantPend;});var pr=Math.max(0,pp+ct-m.stTotal-m.planif);var pi=Math.max(0,ip+ct-m.stTotal-m.planif);if(oP&&pr<=0)return;if(oI&&pi<=0)return;var fr=calcFR(m);rows.push({uid:uid++,cod:m.cod,nom:m.nom,est:"MTS",ped:"",prevMen:pm,prevMenPror:pp,prevIA:m.prevIAmes,prevIAPror:ip,cartera:ct,stTotal:m.stTotal,stRes:m.stRes,stLibre:sl,planif:m.planif,prop:pr,propIA:pi,fRotura:fr,isMto:false,pedidosCartera:filtPed,ordenes:m.ordenes||[]});}else{(m.pedidos||[]).forEach(function(p){if(fF&&p.fEntr>fF)return;var pr=Math.max(0,p.cant-p.res-p.plan);if(oP&&pr<=0)return;if(oI&&pr<=0)return;rows.push({uid:uid++,cod:m.cod,nom:m.nom,est:"MTO",ped:p.num,prevMen:0,prevMenPror:0,prevIA:0,prevIAPror:0,cartera:p.cant,stTotal:m.stTotal,stRes:p.res,stLibre:Math.max(0,m.stTotal-m.stRes),planif:p.plan,prop:pr,propIA:pr,fRotura:p.fEntr,isMto:true,pedidosCartera:[],ordenes:p.ordenes||[]});});}});lastNecRows=rows;var cf={};NEC_COLS.forEach(function(c,i){if(i===0)return;var el=document.getElementById("ncf_"+i);cf[i]=el?el.value.toLowerCase():"";});var fil=rows.filter(function(r){for(var i=1;i<NEC_KEYS.length;i++){if(!cf[i])continue;if(String(r[NEC_KEYS[i]]).toLowerCase().indexOf(cf[i])===-1)return false;}return true;});var T=document.getElementById("necTbl"),ob=T.querySelector("tbody");if(ob)T.removeChild(ob);var tb=document.createElement("tbody");fil.forEach(function(r){var tr=document.createElement("tr");if(r.isMto)tr.className="mto-sub";var tdS=document.createElement("td");tdS.style.textAlign="center";var cb=document.createElement("input");cb.type="checkbox";cb.className="nec-sel";cb.dataset.cod=r.cod;cb.dataset.nom=r.nom;cb.dataset.est=r.est;cb.dataset.ped=r.ped||"";cb.dataset.prop=r.prop;tdS.appendChild(cb);tr.appendChild(tdS);var cH=nv(r.cartera);if(!r.isMto&&r.pedidosCartera.length){cH+='<button class="exp-btn">+ '+r.pedidosCartera.length+'</button><div class="exp-panel"><table><thead><tr><th>Pedido</th><th>F.Entr</th><th>Pend.</th></tr></thead><tbody>';r.pedidosCartera.forEach(function(pc){cH+='<tr><td>'+pc.num+'</td><td>'+pc.fEntr+'</td><td>'+pc.cantPend+'</td></tr>';});cH+='</tbody></table></div>';}var pH=nv(r.planif);if(r.ordenes.length){pH+='<button class="exp-btn">+ '+r.ordenes.length+'</button><div class="exp-panel"><table><thead><tr><th>OF</th><th>Cant</th><th>F.Ini</th><th>F.Fin</th></tr></thead><tbody>';r.ordenes.forEach(function(o){pH+='<tr><td>'+o.num+'</td><td>'+o.cant+'</td><td>'+fmtDT(o.fIni)+'</td><td>'+fmtDT(o.fFin)+'</td></tr>';});pH+='</tbody></table></div>';}var fR=r.fRotura?'<span class="f-rot danger">'+r.fRotura+'</span>':'<span class="f-rot ok">\u2014</span>';var vs=[r.cod,r.nom,'<span class="strat '+(r.est==="MTS"?"mts":"mto")+'">'+r.est+'</span>',r.ped?'<span class="ped-badge">'+r.ped+'</span>':"",r.est==="MTS"?nv(r.prevMenPror)+' <span style="font-size:9px;color:var(--t4)">('+r.prevMen+'/m)</span>':"\u2013",r.est==="MTS"?nv(r.prevIAPror)+' <span style="font-size:9px;color:var(--t4)">('+r.prevIA+'/m)</span>':"\u2013",cH,nv(r.stTotal),nv(r.stRes),nv(r.stLibre),pH,nv(r.prop),nv(r.propIA),fR];vs.forEach(function(v){var td=document.createElement("td");td.innerHTML=v;tr.appendChild(td);});tb.appendChild(tr);});T.appendChild(tb);};
+window.openLanzar=function(){var cbs=document.querySelectorAll(".nec-sel:checked");if(!cbs.length){alert("Selecciona al menos un material con el check");return;}var cb=cbs[0];document.getElementById("lzCod").textContent=cb.dataset.cod;document.getElementById("lzNom").textContent=cb.dataset.nom;document.getElementById("lzPed").textContent=cb.dataset.ped||"\u2014";document.getElementById("lzEst").textContent=cb.dataset.est;nextOF++;document.getElementById("lzOrden").value="OF-"+String(nextOF).padStart(4,"0");document.getElementById("lzCant").value=cb.dataset.prop||0;document.getElementById("lanzModal").classList.add("open");};
+window.closeLanzar=function(){document.getElementById("lanzModal").classList.remove("open");};
+window.confirmLanzar=function(){var cod=document.getElementById("lzCod").textContent,nom=document.getElementById("lzNom").textContent,est=document.getElementById("lzEst").textContent,ped=document.getElementById("lzPed").textContent;if(ped==="\u2014")ped="";var ord=document.getElementById("lzOrden").value,cant=parseInt(document.getElementById("lzCant").value)||0,maq=document.getElementById("lzMaq").value;if(cant<=0){alert("Cantidad debe ser > 0");return;}if(!CP_ORDERS[maq])CP_ORDERS[maq]=[];var h=new Date();CP_ORDERS[maq].push({num:ord,cod:cod,nom:nom,est:est,cantPlan:cant,cantFab:0,status:"Planificada",fIni:h.toISOString(),fFin:"",pedido:ped});recalcCP(maq);svCP();closeLanzar();alert("Orden "+ord+" lanzada a "+maq);};
+function getMatForCod(mac,cod){ensureVel(mac);var mats=VEL[mac].materiales||[];for(var i=0;i<mats.length;i++){if(mats[i].codigo===cod)return mats[i];}return null;}
+function velEquivDesdeTnHora(mat,mac,tnHora){if(!tnHora)return 0;if(isTrefiladora(mac)){var lm=Math.PI/4*Math.pow((mat&&mat.diametro||5)/1000,2)*7850;return tnHora/(lm*3.6);}return tnHora*1000/((mat&&mat.kgUd||0)*60);}
+function calcFFin(o,mac){var mat=getMatForCod(mac,o.cod);var vel=mat?(mat.vel||0):0;var warn=false;if(!vel){vel=velEquivDesdeTnHora(mat,mac,VEL[mac].tnHora);warn=true;}if(!vel)return{dt:o.fIni||new Date().toISOString(),warn:true};var qty=(o.status==="En marcha")?Math.max(0,o.cantPlan-o.cantFab):o.cantPlan;var ms=(qty/vel)*60000;var d=new Date(o.fIni||new Date().toISOString());return{dt:new Date(d.getTime()+ms).toISOString(),warn:warn};}
+function getChgInfo(mac,prevCod,curCod){if(!prevCod||prevCod===curCod)return{cambio:false,tags:[],mins:0};if(isTrefiladora(mac)){ensureChg(mac);var pP=parseCod(prevCod),cP=parseCod(curCod);if(pP.dia===cP.dia)return{cambio:false,tags:[],mins:0};return{cambio:true,tags:["Dia"],mins:CHG[mac].diametroMin||25};}ensureChg(mac);var M=CHG[mac].matriz;var tags=[];var pN=getNecByCod(prevCod),cN=getNecByCod(curCod);if(!pN||!cN){tags.push("Fmt");return{cambio:true,tags:tags,mins:M[0].minutos};}var pP=parseCod(prevCod),cP=parseCod(curCod);var chgF=pP.fmt!==cP.fmt,chgD=pP.dia!==cP.dia,chgA=pP.anc!==cP.anc,chgL=pP.lar!==cP.lar;if(!chgF&&!chgD&&!chgA&&!chgL)return{cambio:false,tags:[],mins:0};if(chgF)tags.push("Fmt");if(chgD)tags.push("Dia");if(chgA)tags.push("Anc");if(chgL)tags.push("Lar");var best=0;for(var i=0;i<M.length;i++){if(M[i].formato===chgF&&M[i].diametro===chgD&&M[i].ancho===chgA&&M[i].largo===chgL){best=M[i].minutos;break;}}if(!best){for(var j=0;j<M.length;j++){var sc=0;if(M[j].formato===chgF)sc++;if(M[j].diametro===chgD)sc++;if(M[j].ancho===chgA)sc++;if(M[j].largo===chgL)sc++;if(sc>=2){best=M[j].minutos;break;}}if(!best)best=M[0].minutos;}return{cambio:true,tags:tags,mins:best};}
+function getNecByCod(cod){for(var i=0;i<NEC_DATA.length;i++){if(NEC_DATA[i].cod===cod)return NEC_DATA[i];}return null;}
+function parseCod(cod){return{dia:cod.substring(0,3),fmt:cod.substring(3,7),anc:cod.substring(3,5),lar:cod.substring(5,7)};}
+function recalcCP(mac){if(!CP_ORDERS[mac])return;var O=CP_ORDERS[mac];var prevFin=null,prevCod=null;for(var i=0;i<O.length;i++){var o=O[i];if(o.status==="Finalizada"){if(o.fFin){prevFin=o.fFin;}prevCod=o.cod;continue;}/* En marcha: keep fIni (real start), just recalc fFin */if(o.status==="En marcha"){if(!o.fIni)o.fIni=new Date().toISOString();var r=calcFFin(o,mac);o.fFin=r.dt;o._noVel=r.warn;prevFin=o.fFin;prevCod=o.cod;continue;}/* Planificada / Pausada: chain fIni from prevFin + change time */if(prevFin){var chg=getChgInfo(mac,prevCod,o.cod);o.fIni=new Date(new Date(prevFin).getTime()+chg.mins*60000).toISOString();}else if(!o.fIni){o.fIni=new Date().toISOString();}var r=calcFFin(o,mac);o.fFin=r.dt;o._noVel=r.warn;prevFin=o.fFin;prevCod=o.cod;}svCP();}
+function ensureCP(m){if(!CP_ORDERS[m])CP_ORDERS[m]=[];
+if(CP_ORDERS[m].length===0){
+if(m==="SOLDADORA 1"){CP_ORDERS[m]=[{num:"OF-0801",cod:"5051515050",nom:"ME 15x15 D5",est:"MTS",cantPlan:40,cantFab:40,status:"Finalizada",fIni:"2026-05-10T06:00:00.000Z",fFin:"2026-05-12T14:00:00.000Z",pedido:""},{num:"OF-0815",cod:"6061515050",nom:"ME 15x15 D6",est:"MTS",cantPlan:20,cantFab:12,status:"En marcha",fIni:"2026-05-13T06:00:00.000Z",fFin:"",pedido:""},{num:"OF-0860",cod:"6063030050",nom:"ME 30x30 D6",est:"MTO",cantPlan:10,cantFab:0,status:"Planificada",fIni:"2026-05-20T06:00:00.000Z",fFin:"",pedido:"PV-0412"}];}
+else if(m==="SOLDADORA 2"){CP_ORDERS[m]=[{num:"OF-0901",cod:"5052020050",nom:"ME 20x20 D5",est:"MTS",cantPlan:35,cantFab:35,status:"Finalizada",fIni:"2026-05-11T06:00:00.000Z",fFin:"2026-05-13T10:00:00.000Z",pedido:""},{num:"OF-0902",cod:"8082020050",nom:"ME 20x20 D8",est:"MTS",cantPlan:25,cantFab:8,status:"En marcha",fIni:"2026-05-14T06:00:00.000Z",fFin:"",pedido:""},{num:"OF-0903",cod:"5052030050",nom:"ME 20x30 D5",est:"MTS",cantPlan:15,cantFab:0,status:"Planificada",fIni:"2026-05-21T06:00:00.000Z",fFin:"",pedido:""}];}
+else if(m==="SOLDADORA 4"){CP_ORDERS[m]=[{num:"OF-0910",cod:"1010151550",nom:"ME 15x15 D10",est:"MTS",cantPlan:18,cantFab:18,status:"Finalizada",fIni:"2026-05-12T06:00:00.000Z",fFin:"2026-05-15T08:00:00.000Z",pedido:""},{num:"OF-0911",cod:"1212151550",nom:"ME 15x15 D12",est:"MTS",cantPlan:12,cantFab:0,status:"Planificada",fIni:"2026-05-19T06:00:00.000Z",fFin:"",pedido:""}];}
+else if(m==="SOLDADORA 5"){CP_ORDERS[m]=[{num:"OF-0920",cod:"5051010240",nom:"ME 10x10 D5",est:"MTS",cantPlan:30,cantFab:15,status:"En marcha",fIni:"2026-05-14T06:00:00.000Z",fFin:"",pedido:""}];}
+if(CP_ORDERS[m].length)recalcCP(m);svCP();}}
+window.renderCP=function(){var mac=document.getElementById("cpMac").value;ensureCP(mac);recalcCP(mac);document.getElementById("cpMacLbl").textContent=mac;var O=CP_ORDERS[mac],T=document.getElementById("cpTbl");T.innerHTML="";var hd=document.createElement("thead"),hr=document.createElement("tr");["Sel","Status","N\u00ba Orden","Material","Nombre","Estrat.","Cant.Plan","Cant.Fab","Cant.Pend","F.Inicio","F.Fin","Pedido","F.Rotura","Gap/Cambio"].forEach(function(h){var t=document.createElement("th");t.textContent=h;hr.appendChild(t);});hd.appendChild(hr);T.appendChild(hd);var tb=document.createElement("tbody");O.forEach(function(o,idx){var tr=document.createElement("tr"),pd=o.cantPlan-o.cantFab;var sc=o.status==="Finalizada"?"st-fin":o.status==="En marcha"?"st-mar":o.status==="Pausada"?"st-pau":"st-pla";var tdCk=document.createElement("td");tdCk.style.textAlign="center";var ck=document.createElement("input");ck.type="checkbox";ck.className="cp-sel";ck.dataset.idx=idx;tdCk.appendChild(ck);tr.appendChild(tdCk);var tdSt=document.createElement("td");tdSt.innerHTML='<span class="st-badge '+sc+'">'+o.status+'</span>';tr.appendChild(tdSt);var tdOr=document.createElement("td");tdOr.innerHTML='<b>'+o.num+'</b>';tr.appendChild(tdOr);var matH=o.cod;if(o._noVel&&o.status!=="Finalizada")matH+=' <span title="Sin velocidad" style="color:var(--amb);font-weight:800;cursor:help">\u26a0</span>';var tdMa=document.createElement("td");tdMa.innerHTML=matH;tr.appendChild(tdMa);var tdNo=document.createElement("td");tdNo.textContent=o.nom;tr.appendChild(tdNo);var tdEs=document.createElement("td");tdEs.innerHTML='<span class="strat '+(o.est==="MTS"?"mts":"mto")+'">'+o.est+'</span>';tr.appendChild(tdEs);[o.cantPlan,o.cantFab,pd].forEach(function(v){var td=document.createElement("td");td.innerHTML=nv(v);tr.appendChild(td);});var tdFI=document.createElement("td");tdFI.textContent=fmtDT(o.fIni);tr.appendChild(tdFI);var tdFF=document.createElement("td");tdFF.textContent=fmtDT(o.fFin);tr.appendChild(tdFF);var tdPe=document.createElement("td");tdPe.innerHTML=o.pedido?'<span class="ped-badge">'+o.pedido+'</span>':"";tr.appendChild(tdPe);var tdFR2=document.createElement("td");tdFR2.style.textAlign="center";if(isTrefiladora(mac)){var frDia=getAlmDia(o.cod);var frIso=calcFRtrefCP(frDia);tdFR2.innerHTML=renderFR(frIso);}else{var frIso=calcFRsoldCP(o);var frLabel=(o.est==='MTO'&&frIso)?fmtFR(frIso)+'<br><span style="font-size:9px;color:var(--t3)">F.Entrega</span>':renderFR(frIso);if(o.est==='MTO')tdFR2.innerHTML=renderFR(frIso,'F.Entrega: '+fmtFR(frIso));else tdFR2.innerHTML=renderFR(frIso);}tr.appendChild(tdFR2);var tdG=document.createElement("td");if(idx>0){var prev=O[idx-1],chgI=getChgInfo(mac,prev.cod,o.cod),gH="";if(prev.fFin&&o.fIni){var d1=new Date(prev.fFin),d2=new Date(o.fIni),dm=Math.round((d2-d1)/60000);if(dm>0)gH='<span style="font-family:var(--mo);font-size:10px;font-weight:700">'+dm+' min</span>';else if(dm===0)gH='<span style="font-size:10px;color:var(--t4)">0</span>';else gH='<span style="font-size:10px;color:var(--red);font-weight:700">Solape '+Math.abs(dm)+' min</span>';}if(chgI.cambio&&chgI.tags.length){gH+=' ';chgI.tags.forEach(function(t){var c=t==="Fmt"?"tf":t==="Dia"?"td":t==="Anc"?"ta":"tl";gH+='<span class="chg-tag '+c+'">'+t+'</span>';});}tdG.innerHTML=gH||"\u2014";}else{tdG.innerHTML="\u2014";}tr.appendChild(tdG);tb.appendChild(tr);});T.appendChild(tb);};
+function cpGetSel(){var mac=document.getElementById("cpMac").value;var cks=document.querySelectorAll(".cp-sel:checked");var idxs=[];cks.forEach(function(c){idxs.push(parseInt(c.dataset.idx));});return{mac:mac,idxs:idxs};}
+window.cpIniciarSel=function(){var s=cpGetSel();if(!s.idxs.length){alert("Selecciona al menos una orden");return;}s.idxs.forEach(function(i){var o=CP_ORDERS[s.mac][i];if(o.status==="Planificada"||o.status==="Pausada"){o.status="En marcha";o.fIni=new Date().toISOString();}});recalcCP(s.mac);svCP();renderCP();};
+window.cpFinalizarSel=function(){var s=cpGetSel();if(!s.idxs.length){alert("Selecciona al menos una orden");return;}s.idxs.forEach(function(i){var o=CP_ORDERS[s.mac][i];if(o.status==="En marcha"){o.status="Finalizada";o.cantFab=o.cantPlan;o.fFin=new Date().toISOString();}});svCP();renderCP();};
+window.cpPausarSel=function(){var s=cpGetSel();if(!s.idxs.length){alert("Selecciona al menos una orden");return;}var mac=s.mac,O=CP_ORDERS[mac];s.idxs.forEach(function(i){var o=O[i];if(o.status==="En marcha"){o.status="Pausada";o.fFin="";}});var marIdx=-1;for(var k=0;k<O.length;k++){if(O[k].status==="En marcha"){marIdx=k;break;}}if(marIdx>=0){var paused=[],rest=[];O.forEach(function(o,i){if(o.status==="Pausada"&&s.idxs.indexOf(i)>=0)paused.push(o);else rest.push(o);});var nw=[],ins=false;rest.forEach(function(o){nw.push(o);if(!ins&&o.status==="En marcha"){paused.forEach(function(p){nw.push(p);});ins=true;}});if(!ins)paused.forEach(function(p){nw.push(p);});CP_ORDERS[mac]=nw;}recalcCP(mac);svCP();renderCP();};
+window.cpEliminar=function(){var s=cpGetSel();if(!s.idxs.length){alert("Selecciona al menos una orden");return;}if(!confirm("\u00bfEliminar "+s.idxs.length+" orden(es)?"))return;s.idxs.sort(function(a,b){return b-a;});s.idxs.forEach(function(i){CP_ORDERS[s.mac].splice(i,1);});recalcCP(s.mac);svCP();renderCP();};
+window.cpModificarCant=function(){var s=cpGetSel();if(s.idxs.length!==1){alert("Selecciona exactamente una orden");return;}var o=CP_ORDERS[s.mac][s.idxs[0]];var nc=prompt("Nueva cantidad para "+o.num+":",o.cantPlan);if(nc===null)return;nc=parseInt(nc);if(isNaN(nc)||nc<=0){alert("Inv\u00e1lido");return;}o.cantPlan=nc;recalcCP(s.mac);svCP();renderCP();};
+window.cpMoverSel=function(){var s=cpGetSel();if(s.idxs.length!==1){alert("Selecciona exactamente una orden");return;}cpCambiarMaq(s.mac,s.idxs[0]);};
+window.cpCambiarMaq=function(mac,idx){document.getElementById("cpChgFrom").value=mac;document.getElementById("cpChgIdx").value=idx;var sel=document.getElementById("cpChgTo");sel.innerHTML="";ALL.forEach(function(m){var o=document.createElement("option");o.value=m;o.textContent=m;if(m===mac)o.disabled=true;sel.appendChild(o);});document.getElementById("cpChgModal").classList.add("open");};
+window.cpChgClose=function(){document.getElementById("cpChgModal").classList.remove("open");};
+window.cpChgConfirm=function(){var from=document.getElementById("cpChgFrom").value,idx=parseInt(document.getElementById("cpChgIdx").value),to=document.getElementById("cpChgTo").value;if(from===to){alert("Selecciona otra m\u00e1quina");return;}var o=CP_ORDERS[from].splice(idx,1)[0];if(!CP_ORDERS[to])CP_ORDERS[to]=[];if(o.status==="Planificada"||o.status==="Pausada"){o.fIni="";o.fFin="";}CP_ORDERS[to].push(o);recalcCP(from);recalcCP(to);svCP();cpChgClose();document.getElementById("cpMac").value=to;renderCP();alert("Orden "+o.num+" movida a "+to);};
+window.cpReordenar=function(){var mac=document.getElementById("cpMac").value;ensureCP(mac);var O=CP_ORDERS[mac];if(O.length<2){alert("Debe haber al menos 2 \u00f3rdenes");return;}document.getElementById("reordTitle").textContent="Reordenar \u00b7 "+mac;var list=document.getElementById("reordList");list.innerHTML="";O.forEach(function(o,i){var div=document.createElement("div");div.className="reord-item";div.draggable=true;div.dataset.origNum=o.num;var sc=o.status==="Finalizada"?"st-fin":o.status==="En marcha"?"st-mar":o.status==="Pausada"?"st-pau":"st-pla";div.innerHTML='<span class="ri-grip">\u2630</span><span class="ri-num">'+o.num+'</span><span class="ri-mat">'+o.cod+' \u00b7 '+o.nom+'</span><span class="st-badge ri-st '+sc+'">'+o.status+'</span>';div.addEventListener("dragstart",function(e){e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("text/plain",o.num);this.classList.add("dragging");});div.addEventListener("dragend",function(){this.classList.remove("dragging");});div.addEventListener("dragover",function(e){e.preventDefault();e.dataTransfer.dropEffect="move";this.classList.add("drag-over");});div.addEventListener("dragleave",function(){this.classList.remove("drag-over");});div.addEventListener("drop",function(e){e.preventDefault();this.classList.remove("drag-over");var fromNum=e.dataTransfer.getData("text/plain"),toNum=this.dataset.origNum;if(fromNum===toNum)return;var container=document.getElementById("reordList");var items=Array.from(container.querySelectorAll(".reord-item"));var fromEl=null,toEl=null;items.forEach(function(el){if(el.dataset.origNum===fromNum)fromEl=el;if(el.dataset.origNum===toNum)toEl=el;});if(fromEl&&toEl){container.removeChild(fromEl);var rect=toEl.getBoundingClientRect();var midY=rect.top+rect.height/2;if(e.clientY<midY){container.insertBefore(fromEl,toEl);}else{container.insertBefore(fromEl,toEl.nextSibling);}}});list.appendChild(div);});document.getElementById("reordModal").classList.add("open");};
+window.cpReordClose=function(){document.getElementById("reordModal").classList.remove("open");};
+window.cpReordConfirm=function(){var mac=document.getElementById("cpMac").value,O=CP_ORDERS[mac];var items=document.querySelectorAll("#reordList .reord-item");var numOrder=[];items.forEach(function(el){numOrder.push(el.dataset.origNum);});var newO=[];numOrder.forEach(function(num){for(var i=0;i<O.length;i++){if(O[i].num===num){newO.push(O[i]);break;}}});if(newO.length===O.length){CP_ORDERS[mac]=newO;recalcCP(mac);svCP();}cpReordClose();renderCP();};
+
+/* ════ NECESIDADES ST ════ */
+var ST_STOCK={5:850,6:620,7:180,8:410,10:290,12:150,4:200,4.5:310,5.5:270};
+var ST_PLAN_TREF=[
+{mac:"TREFILADORA 1",cod:"ALM-050",nom:"Alambre \u00D85.0",dia:5,cantPlan:400,cantFab:120,status:"En marcha",fIni:"2026-05-14T06:00:00.000Z",fFin:"2026-05-20T10:00:00.000Z",num:"OFT-0101"},
+{mac:"TREFILADORA 2",cod:"ALM-060",nom:"Alambre \u00D86.0",dia:6,cantPlan:300,cantFab:0,status:"Planificada",fIni:"2026-05-19T06:00:00.000Z",fFin:"2026-05-24T14:00:00.000Z",num:"OFT-0102"},
+{mac:"TREFILADORA 3",cod:"ALM-080",nom:"Alambre \u00D88.0",dia:8,cantPlan:200,cantFab:80,status:"En marcha",fIni:"2026-05-15T06:00:00.000Z",fFin:"2026-05-22T08:00:00.000Z",num:"OFT-0103"},
+{mac:"TREFILADORA 5",cod:"ALM-100",nom:"Alambre \u00D810.0",dia:10,cantPlan:150,cantFab:0,status:"Planificada",fIni:"2026-05-20T06:00:00.000Z",fFin:"2026-05-26T10:00:00.000Z",num:"OFT-0104"},
+{mac:"TREFILADORA 6",cod:"ALM-120",nom:"Alambre \u00D812.0",dia:12,cantPlan:100,cantFab:0,status:"Planificada",fIni:"2026-05-22T06:00:00.000Z",fFin:"2026-05-28T10:00:00.000Z",num:"OFT-0105"}
+];
+var nextOFT=200;
+function codToDiam(cod){var v=parseInt(cod.substring(0,2),10);return v>=50?v/10:v;}
+function codToDiamT(cod){var v=parseInt(cod.substring(2,4),10);return v>=50?v/10:v;}
+function getPTkgUd(cod){for(var i=0;i<MAT_SOLD.length;i++){if(MAT_SOLD[i].codigo===cod)return MAT_SOLD[i].kgUd;}return 0;}
+function getAllSoldOrders(){var orders=[];var soldMacs=GROUPS[0].m;soldMacs.forEach(function(mac){if(!CP_ORDERS[mac])return;CP_ORDERS[mac].forEach(function(o){if(o.status==="Finalizada")return;orders.push({mac:mac,num:o.num,cod:o.cod,nom:o.nom,cantPlan:o.cantPlan,cantFab:o.cantFab,fIni:o.fIni,fFin:o.fFin,status:o.status,kgUd:getPTkgUd(o.cod)});});});return orders;}
+function getSTplanByDia(dia){var arr=[];ST_PLAN_TREF.forEach(function(p){if(p.dia===dia)arr.push(p);});return arr;}
+window.renderNecST=function(){
+  var fd=document.getElementById("necstFD").value,fh=document.getElementById("necstFH").value;
+  var tol=parseFloat(document.getElementById("necstTol").value)||4.5;
+  var ptOrds=getAllSoldOrders();
+  if(fd)ptOrds=ptOrds.filter(function(o){return o.fIni>=fd;});
+  if(fh)ptOrds=ptOrds.filter(function(o){return o.fIni<=fh+"T23:59";});
+  var agg={};
+  ptOrds.forEach(function(o){
+    var dL=codToDiam(o.cod),dT=codToDiamT(o.cod);
+    var totalKg=(o.cantPlan-o.cantFab)*o.kgUd;
+    var kgL=totalKg*0.5,kgT=totalKg*0.5;
+    [dL,dT].forEach(function(d,ix){
+      var kg=ix===0?kgL:kgT;
+      if(!agg[d])agg[d]={dia:d,bruta:0,ptOrders:[]};
+      agg[d].bruta+=kg;
+      var exists=false;
+      agg[d].ptOrders.forEach(function(po){if(po.num===o.num)exists=true;});
+      if(!exists)agg[d].ptOrders.push({num:o.num,cod:o.cod,nom:o.nom,cantPlan:o.cantPlan,cantFab:o.cantFab,kgNeed:kg,fIni:o.fIni,fFin:o.fFin,mac:o.mac});
+    });
+    if(dL===dT&&agg[dL]){
+      agg[dL].ptOrders.forEach(function(po){if(po.num===o.num)po.kgNeed=totalKg;});
+    }
+  });
+  if(ptOrds.length>0){
+    for(var d2 in agg){
+      var seen={};var clean=[];
+      agg[d2].ptOrders.forEach(function(po){
+        if(!seen[po.num]){seen[po.num]=true;clean.push(po);}
+      });
+      agg[d2].ptOrders=clean;
+      var sum2=0;clean.forEach(function(po){sum2+=po.kgNeed;});
+      agg[d2].bruta=sum2;
+    }
+  }
+  var rows=[];
+  for(var dk in agg){
+    var r=agg[dk],dia=r.dia;
+    var matCode="ALM-"+String(dia*10<100?"0"+dia*10:dia*10).padStart(3,"0");
+    if(dia===4)matCode="ALM-040";if(dia===4.5)matCode="ALM-045";if(dia===5)matCode="ALM-050";
+    if(dia===5.5)matCode="ALM-055";if(dia===6)matCode="ALM-060";if(dia===7)matCode="ALM-070";
+    if(dia===8)matCode="ALM-080";if(dia===10)matCode="ALM-100";if(dia===12)matCode="ALM-120";
+    var matNom="Alambre \u00D8"+dia+".0 mm";
+    var bruta=Math.round(r.bruta*100)/100;
+    var neta=Math.round(bruta*(1-tol/100)*100)/100;
+    var stock=ST_STOCK[dia]||0;
+    var planArr=getSTplanByDia(dia);
+    var planKg=0;planArr.forEach(function(p){planKg+=(p.cantPlan-p.cantFab);});
+    var prop=Math.round(Math.max(0,neta-stock-planKg)*100)/100;
+    rows.push({dia:dia,matCode:matCode,matNom:matNom,bruta:bruta,neta:neta,stock:stock,planKg:planKg,prop:prop,ptOrders:r.ptOrders,planArr:planArr,tol:tol});
+  }
+  rows.sort(function(a,b){return a.dia-b.dia;});
+  var T=document.getElementById("necstTbl");T.innerHTML="";
+  var hd=document.createElement("thead"),hr=document.createElement("tr");
+  ["Sel","Material ST","Nombre","\u00D8 mm","Necesidad Bruta (kg)","% Tol","Necesidad Neta (kg)","Stock ST (kg)","Planificado (kg)","Propuesta (kg)","F.Rotura (c/ent.)"].forEach(function(h){var th=document.createElement("th");th.textContent=h;hr.appendChild(th);});
+  hd.appendChild(hr);T.appendChild(hd);
+  var tb=document.createElement("tbody");
+  rows.forEach(function(r,idx){
+    var tr=document.createElement("tr");
+    var tdSel=document.createElement("td");tdSel.style.textAlign="center";
+    var cb=document.createElement("input");cb.type="checkbox";cb.className="necst-sel";cb.dataset.idx=idx;cb.dataset.dia=r.dia;cb.dataset.cod=r.matCode;cb.dataset.nom=r.matNom;cb.dataset.prop=r.prop;
+    tdSel.appendChild(cb);tr.appendChild(tdSel);
+    tr.appendChild(Object.assign(document.createElement("td"),{innerHTML:'<span style="font-family:var(--mo);font-weight:700">'+r.matCode+'</span>'}));
+    tr.appendChild(Object.assign(document.createElement("td"),{innerHTML:'<b>'+r.matNom+'</b>'}));
+    tr.appendChild(Object.assign(document.createElement("td"),{innerHTML:'<span style="font-family:var(--mo);font-weight:700;color:var(--blu)">\u00D8'+r.dia+'</span>'}));
+    var bH=nv(r.bruta);
+    if(r.ptOrders.length){bH+='<button class="exp-btn">+ '+r.ptOrders.length+'</button><div class="exp-panel"><table><thead><tr><th>OF PT</th><th>Material PT</th><th>M\u00e1q</th><th>Cant</th><th>Kg nec.</th><th>F.Ini</th><th>F.Fin</th></tr></thead><tbody>';
+    r.ptOrders.forEach(function(po){bH+='<tr><td>'+po.num+'</td><td>'+po.cod+'</td><td>'+po.mac+'</td><td>'+po.cantPlan+'</td><td>'+Math.round(po.kgNeed)+'</td><td>'+fmtDT(po.fIni)+'</td><td>'+fmtDT(po.fFin)+'</td></tr>';});
+    bH+='</tbody></table></div>';}
+    tr.appendChild(Object.assign(document.createElement("td"),{innerHTML:bH}));
+    tr.appendChild(Object.assign(document.createElement("td"),{innerHTML:'<span style="font-family:var(--mo);color:var(--amb);font-weight:700">'+r.tol+'%</span>'}));
+    tr.appendChild(Object.assign(document.createElement("td"),{innerHTML:nv(r.neta)}));
+    tr.appendChild(Object.assign(document.createElement("td"),{innerHTML:nv(r.stock)}));
+    var pH=nv(r.planKg);
+    if(r.planArr.length){pH+='<button class="exp-btn">+ '+r.planArr.length+'</button><div class="exp-panel"><table><thead><tr><th>OF Tref</th><th>M\u00e1q</th><th>Cant</th><th>Fab</th><th>Pend</th><th>F.Ini</th><th>F.Fin</th></tr></thead><tbody>';
+    r.planArr.forEach(function(p){pH+='<tr><td>'+p.num+'</td><td>'+p.mac+'</td><td>'+p.cantPlan+'</td><td>'+p.cantFab+'</td><td>'+(p.cantPlan-p.cantFab)+'</td><td>'+fmtDT(p.fIni)+'</td><td>'+fmtDT(p.fFin)+'</td></tr>';});
+    pH+='</tbody></table></div>';}
+    tr.appendChild(Object.assign(document.createElement("td"),{innerHTML:pH}));
+    var propC=r.prop>0?'style="font-family:var(--mo);font-weight:800;font-size:13px;color:var(--red)"':r.prop===0?'style="font-family:var(--mo);font-weight:700;color:var(--grn)"':'style="font-family:var(--mo);font-weight:700;color:var(--t4)"';
+    tr.appendChild(Object.assign(document.createElement("td"),{innerHTML:'<span '+propC+'>'+r.prop.toLocaleString()+'</span>'}));
+    var frISO=calcFRtrefConEnt(r.dia);
+    var tdFRst=document.createElement("td");tdFRst.style.textAlign="center";tdFRst.innerHTML=renderFR(frISO);
+    tr.appendChild(tdFRst);
+    tb.appendChild(tr);
+  });
+  T.appendChild(tb);
+  if(!T._expListened){T._expListened=true;T.addEventListener("click",function(e){var btn=e.target.closest(".exp-btn");if(!btn)return;var p=btn.nextElementSibling;if(p&&p.classList.contains("exp-panel"))p.classList.toggle("open");});}
+};
+window.openLanzarST=function(){
+  var cbs=document.querySelectorAll(".necst-sel:checked");
+  if(!cbs.length){alert("Selecciona al menos un material ST con el check");return;}
+  var cb=cbs[0];
+  document.getElementById("lzSTCod").textContent=cb.dataset.cod;
+  document.getElementById("lzSTNom").textContent=cb.dataset.nom;
+  document.getElementById("lzSTDia").textContent="\u00D8"+cb.dataset.dia+" mm";
+  nextOFT++;document.getElementById("lzSTOrden").value="OFT-"+String(nextOFT).padStart(4,"0");
+  document.getElementById("lzSTCant").value=Math.ceil(parseFloat(cb.dataset.prop)||0);
+  var _tSel=document.getElementById('necstLzMaq');
+  if(_tSel){_tSel.innerHTML='';GROUPS[1].m.forEach(function(m){var o=document.createElement('option');o.value=m;o.textContent=m;_tSel.appendChild(o);});}
+  document.getElementById("lanzSTModal").classList.add("open");
+};
+window.closeLanzarST=function(){document.getElementById("lanzSTModal").classList.remove("open");};
+window.confirmLanzarST=function(){
+  var cod=document.getElementById("lzSTCod").textContent;
+  var nom=document.getElementById("lzSTNom").textContent;
+  var ord=document.getElementById("lzSTOrden").value;
+  var cant=parseInt(document.getElementById("lzSTCant").value)||0;
+  var maq=document.getElementById("necstLzMaq").value;
+  if(cant<=0){alert("Cantidad debe ser > 0");return;}
+  var dia=0;for(var i=0;i<MAT_TREF.length;i++){if(MAT_TREF[i].codigo===cod){dia=MAT_TREF[i].diametro;break;}}
+  var now=new Date().toISOString();
+  ST_PLAN_TREF.push({mac:maq,cod:cod,nom:nom,dia:dia,cantPlan:cant,cantFab:0,status:"Planificada",fIni:now,fFin:"",num:ord});
+  if(!CP_ORDERS[maq])CP_ORDERS[maq]=[];
+  CP_ORDERS[maq].push({num:ord,cod:cod,nom:nom,est:"ST",cantPlan:cant,cantFab:0,status:"Planificada",fIni:now,fFin:"",pedido:""});
+  recalcCP(maq);svCP();
+  closeLanzarST();
+  document.getElementById("cpMac").value=maq;
+  goScreen("cp");
+};
+
+/* ════ FECHA ROTURA HELPERS ════ */
+function getAlmDia(cod){
+  if(!cod||cod.indexOf('ALM-')!==0)return 0;
+  return parseInt(cod.substring(4),10)/10;
+}
+function fmtFR(iso){
+  if(!iso)return'';
+  var d=new Date(iso);if(isNaN(d.getTime()))return iso;
+  return ('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+'/'+d.getFullYear();
+}
+/* Trefiladora CP: rotura SIN entradas trefilado (sólo stock vs órdenes malla activas) */
+function calcFRtrefCP(dia){
+  var stock=ST_STOCK[dia]||0;
+  var events=[];
+  GROUPS[0].m.forEach(function(mac){
+    if(!CP_ORDERS[mac])return;
+    CP_ORDERS[mac].forEach(function(o){
+      if(o.status==='Finalizada')return;
+      var dL=codToDiam(o.cod),dT=codToDiamT(o.cod);
+      var kgUd=getPTkgUd(o.cod);
+      var totalKg=(o.cantPlan-o.cantFab)*kgUd;
+      if(dL===dT){if(dL===dia)events.push({dt:o.fIni||'',kg:totalKg});}
+      else{if(dL===dia)events.push({dt:o.fIni||'',kg:totalKg*0.5});if(dT===dia)events.push({dt:o.fIni||'',kg:totalKg*0.5});}
+    });
+  });
+  events.sort(function(a,b){return a.dt<b.dt?-1:a.dt>b.dt?1:0;});
+  for(var i=0;i<events.length;i++){stock-=events[i].kg;if(stock<0)return events[i].dt;}
+  return '';
+}
+/* NecST & CP tref: rotura CON entradas trefilado (stock + plan tref - consumo malla) */
+function calcFRtrefConEnt(dia){
+  var stock=ST_STOCK[dia]||0;
+  var events=[];
+  /* consumo: órdenes malla (soldadoras) */
+  GROUPS[0].m.forEach(function(mac){
+    if(!CP_ORDERS[mac])return;
+    CP_ORDERS[mac].forEach(function(o){
+      if(o.status==='Finalizada')return;
+      var dL=codToDiam(o.cod),dT=codToDiamT(o.cod);
+      var kgUd=getPTkgUd(o.cod);
+      var totalKg=(o.cantPlan-o.cantFab)*kgUd;
+      if(dL===dT){if(dL===dia)events.push({dt:o.fIni||'',kg:-totalKg});}
+      else{if(dL===dia)events.push({dt:o.fIni||'',kg:-totalKg*0.5});if(dT===dia)events.push({dt:o.fIni||'',kg:-totalKg*0.5});}
+    });
+  });
+  /* entradas: ST_PLAN_TREF + CP_ORDERS trefiladoras (dedup por nº orden) */
+  var seen={};
+  ST_PLAN_TREF.forEach(function(p){
+    if(p.dia===dia&&p.status!=='Finalizada'){seen[p.num]=true;events.push({dt:p.fFin||p.fIni||'',kg:(p.cantPlan-p.cantFab)});}
+  });
+  GROUPS[1].m.forEach(function(mac){
+    if(!CP_ORDERS[mac])return;
+    CP_ORDERS[mac].forEach(function(o){
+      if(o.status==='Finalizada')return;
+      if(getAlmDia(o.cod)===dia&&!seen[o.num]){events.push({dt:o.fFin||o.fIni||'',kg:(o.cantPlan-o.cantFab)});}
+    });
+  });
+  events.sort(function(a,b){return a.dt<b.dt?-1:a.dt>b.dt?1:0;});
+  for(var i=0;i<events.length;i++){stock+=events[i].kg;if(stock<0)return events[i].dt;}
+  return '';
+}
+/* Soldadora CP: MTO → fecha entrega pedido; MTS → stock vs cartera sin contar órdenes producción */
+function calcFRsoldCP(o){
+  if(o.est==='MTO'){
+    for(var i=0;i<NEC_DATA.length;i++){
+      var m=NEC_DATA[i];if(m.cod!==o.cod)continue;
+      if(m.pedidos&&m.pedidos.length){
+        /* exact match first */
+        for(var j=0;j<m.pedidos.length;j++){if(m.pedidos[j].num===o.pedido)return m.pedidos[j].fEntr;}
+        /* fallback: earliest pedido for this material */
+        return m.pedidos[0].fEntr;
+      }
+    }
+    return '';
+  }
+  /* MTS */
+  for(var i=0;i<NEC_DATA.length;i++){
+    var m=NEC_DATA[i];if(m.cod!==o.cod)continue;
+    var s=Math.max(0,m.stTotal-m.stRes);
+    var ped=(m.pedidosCartera||[]).slice().sort(function(a,b){return a.fEntr<b.fEntr?-1:1;});
+    for(var j=0;j<ped.length;j++){s-=ped[j].cantPend;if(s<0)return ped[j].fEntr;}
+    return '';
+  }
+  return '';
+}
+function renderFR(iso,label){
+  if(!iso)return '<span style="font-size:10px;color:var(--t4)">—</span>';
+  var cls=(new Date(iso)<new Date())?'danger':'warn';
+  var txt=label?label:fmtFR(iso);
+  if(cls==='danger')return '<span class="f-rot danger">'+txt+'</span>';
+  return '<span class="f-rot" style="background:var(--amb-l);color:var(--amb);font-family:var(--mo);font-size:10px;font-weight:700;padding:2px 6px;border-radius:5px">'+txt+'</span>';
+}
+
+
+/* ════ PRINT PLANNING ════ */
+window.printPlanning=function(type){
+ var grp=type==='sold'?GROUPS[0]:GROUPS[1];
+ var title=type==='sold'?'Planning Soldadoras':'Planning Trefiladoras';
+ var now=new Date();
+ var ds=('0'+now.getDate()).slice(-2)+'/'+('0'+(now.getMonth()+1)).slice(-2)+'/'+now.getFullYear()+' '+('0'+now.getHours()).slice(-2)+':'+('0'+now.getMinutes()).slice(-2);
+ var secs='',gt=0;
+ grp.m.forEach(function(mac){
+  ensureCP(mac);recalcCP(mac);
+  var O=(CP_ORDERS[mac]||[]).filter(function(o){
+   return o.status==='En marcha'||o.status==='Pausada'||o.status==='Planificada';
+  });
+  gt+=O.length;
+  secs+='<div class="ms"><div class="mh">'+mac+' <small>('+O.length+' orden'+(O.length!==1?'es':'')+')</small></div>';
+  if(!O.length){secs+='<p class="em">Sin \u00f3rdenes activas / planificadas</p></div>';return;}
+  secs+='<table><thead><tr><th>N\u00ba Orden</th><th>Material</th><th>Nombre</th><th>Estrat.</th><th>Cant. Plan</th><th>Cant. Fab</th><th>Pendiente</th><th>Status</th><th>F. Inicio</th><th>F. Fin</th><th>Pedido</th></tr></thead><tbody>';
+  O.forEach(function(o,i){
+   var pend=o.cantPlan-(o.cantFab||0);
+   var sc=o.status==='En marcha'?'sm':o.status==='Pausada'?'sp':'sl';
+   var rc=i%2?'class="a"':'';
+   secs+='<tr '+rc+'>'
+    +'<td class="m b">'+o.num+'</td>'
+    +'<td class="m">'+o.cod+'</td>'
+    +'<td>'+o.nom+'</td>'
+    +'<td class="c">'+(o.est||'')+'</td>'
+    +'<td class="n">'+(o.cantPlan||0).toLocaleString()+'</td>'
+    +'<td class="n">'+(o.cantFab||0).toLocaleString()+'</td>'
+    +'<td class="n b">'+pend.toLocaleString()+'</td>'
+    +'<td class="c"><span class="bg '+sc+'">'+o.status+'</span></td>'
+    +'<td class="m s">'+fmtDT(o.fIni)+'</td>'
+    +'<td class="m s">'+fmtDT(o.fFin)+'</td>'
+    +'<td>'+(o.pedido||'\u2014')+'</td>'
+    +'</tr>';
+  });
+  secs+='</tbody></table></div>';
+ });
+ var css='@page{size:landscape;margin:12mm 10mm}*{box-sizing:border-box;margin:0;padding:0}body{font-family:Segoe UI,Inter,Arial,sans-serif;font-size:11px;color:#111;padding:16px 20px}.hd{text-align:center;margin-bottom:16px;padding-bottom:10px;border-bottom:3px solid #1C2B4A}.hd h1{font-size:20px;color:#1C2B4A;margin-bottom:2px}.hd .sb{font-size:11px;color:#6B7280}.hd .st{font-size:12px;color:#374151;margin-top:3px;font-weight:600}.ms{margin-bottom:16px;page-break-inside:avoid;border:2px solid #D1D5DB;border-radius:8px;overflow:hidden}.mh{background:linear-gradient(135deg,#1C2B4A,#2D4278);color:#fff;padding:10px 16px;font-size:14px;font-weight:800}.mh small{font-weight:400;font-size:11px;opacity:.7}.em{padding:12px 16px;color:#9CA3AF;font-style:italic;text-align:center}table{border-collapse:collapse;width:100%}thead th{background:#F3F4F6;color:#374151;font-size:9px;font-weight:800;text-transform:uppercase;padding:7px 6px;text-align:left;border-bottom:2px solid #D1D5DB;white-space:nowrap}tbody td{padding:5px 6px;border-bottom:1px solid #E5E7EB;font-size:10.5px}tr.a td{background:#F9FAFB}.m{font-family:Consolas,monospace;font-size:10px}.b{font-weight:700}.n{text-align:right;font-family:Consolas,monospace;font-weight:600}.c{text-align:center}.s{font-size:9.5px}.bg{display:inline-block;padding:2px 8px;border-radius:4px;font-size:9px;font-weight:700}.sm{background:#FEF3C7;color:#92400E;border:1px solid #FDE68A}.sp{background:#FEE2E2;color:#991B1B;border:1px solid #FECACA}.sl{background:#DBEAFE;color:#1E40AF;border:1px solid #BFDBFE}.ft{margin-top:12px;text-align:center;font-size:9px;color:#9CA3AF;border-top:1px solid #E5E7EB;padding-top:6px}@media print{body{padding:0}.ms{break-inside:avoid}}';
+ var d='<!DOCTYPE html><html><head><meta charset="UTF-8"><title>'+title+'</title><style>'+css+'</style></head><body>';
+ d+='<div class="hd"><h1>\U0001f5a8 '+title+'</h1><p class="sb">Ferromallas \u00b7 '+ds+'</p><p class="st">Total: '+gt+' \u00f3rdenes activas en '+grp.m.length+' m\u00e1quinas</p></div>';
+ d+=secs;
+ d+='<div class="ft">Documento generado autom\u00e1ticamente \u00b7 GPx Ferromallas \u00b7 '+ds+'</div>';
+ d+='</body></html>';
+ var w=window.open('','_blank');
+ if(w){w.document.write(d);w.document.close();setTimeout(function(){w.print();},500);}
+ else{alert('Permite ventanas emergentes para imprimir.');}
+};
+
+/* ════ INIT ════ */
+init();
+initNecFecha();
+})();
+</script>
+<div id="lanzModal" class="moverlay"><div class="mbox" style="width:540px"><div class="mhd"><span class="mt">Lanzar orden</span><button class="mx" onclick="closeLanzar()">×</button></div><div class="mbd"><div style="display:grid;grid-template-columns:130px 1fr;gap:10px;align-items:center"><label style="font-size:11px;font-weight:800;color:var(--t3)">Material</label><span id="lzCod" style="font-family:var(--mo);font-weight:700"></span><label style="font-size:11px;font-weight:800;color:var(--t3)">Nombre</label><span id="lzNom" style="font-weight:600"></span><label style="font-size:11px;font-weight:800;color:var(--t3)">Estrategia</label><span id="lzEst"></span><label style="font-size:11px;font-weight:800;color:var(--t3)">Pedido (MTO)</label><span id="lzPed" style="font-size:12px;color:var(--t3)"></span><label style="font-size:11px;font-weight:800;color:var(--t3)">Nº Orden</label><input type="text" id="lzOrden" style="padding:7px;border:1.5px solid var(--bdr2);border-radius:7px;font-family:var(--mo);font-size:12px" readonly><label style="font-size:11px;font-weight:800;color:var(--t3)">Cantidad</label><input type="number" id="lzCant" min="1" style="padding:7px;border:1.5px solid var(--bdr2);border-radius:7px;font-family:var(--mo);font-size:12px;width:120px"><label style="font-size:11px;font-weight:800;color:var(--t3)">Máquina</label><select id="lzMaq" style="padding:7px;border:1.5px solid var(--bdr2);border-radius:7px;font-size:12px"><option>SOLDADORA 1</option><option>SOLDADORA 2</option><option>SOLDADORA 4</option><option>SOLDADORA 5</option></select></div></div><div class="mft"><button class="tbtn" onclick="closeLanzar()">Cancelar</button><button class="tbtn pri" onclick="confirmLanzar()">Lanzar</button></div></div></div>
+<div id="cpChgModal" class="moverlay"><div class="mbox" style="width:380px"><div class="mhd"><span class="mt">Cambiar máquina</span><button class="mx" onclick="cpChgClose()">×</button></div><div class="mbd"><input type="hidden" id="cpChgFrom"><input type="hidden" id="cpChgIdx"><div style="display:grid;grid-template-columns:130px 1fr;gap:10px;align-items:center"><label style="font-size:11px;font-weight:800;color:var(--t3)">Máquina destino</label><select id="cpChgTo" style="padding:7px;border:1.5px solid var(--bdr2);border-radius:7px;font-size:12px"></select></div></div><div class="mft"><button class="tbtn" onclick="cpChgClose()">Cancelar</button><button class="tbtn pri" onclick="cpChgConfirm()">Mover</button></div></div></div>
+<div id="reordModal" class="moverlay"><div class="mbox" style="width:560px"><div class="mhd"><span class="mt" id="reordTitle">Reordenar</span><button class="mx" onclick="cpReordClose()">×</button></div><div class="mbd"><p style="font-size:11px;color:var(--t3);margin-bottom:12px">☰ Arrastra las órdenes para cambiar el orden de fabricación</p><div id="reordList"></div></div><div class="mft"><button class="tbtn" onclick="cpReordClose()">Cancelar</button><button class="tbtn pri" onclick="cpReordConfirm()">✓ Aplicar orden</button></div></div></div><div id="lanzSTModal" class="moverlay"><div class="mbox" style="width:520px"><div class="mhd"><span class="mt">Lanzar orden a trefiladora</span><button class="mx" onclick="closeLanzarST()">×</button></div><div class="mbd"><div style="display:grid;grid-template-columns:130px 1fr;gap:10px;align-items:center"><label style="font-size:11px;font-weight:800;color:var(--t3)">Material ST</label><span id="lzSTCod" style="font-family:var(--mo);font-weight:700"></span><label style="font-size:11px;font-weight:800;color:var(--t3)">Nombre</label><span id="lzSTNom" style="font-weight:600"></span><label style="font-size:11px;font-weight:800;color:var(--t3)">Diámetro</label><span id="lzSTDia" style="font-family:var(--mo);font-weight:700;color:var(--blu)"></span><label style="font-size:11px;font-weight:800;color:var(--t3)">Nº Orden</label><input type="text" id="lzSTOrden" style="padding:7px;border:1.5px solid var(--bdr2);border-radius:7px;font-family:var(--mo);font-size:12px" readonly><label style="font-size:11px;font-weight:800;color:var(--t3)">Cantidad (kg)</label><input type="number" id="lzSTCant" min="1" style="padding:7px;border:1.5px solid var(--bdr2);border-radius:7px;font-family:var(--mo);font-size:12px;width:140px"><label style="font-size:11px;font-weight:800;color:var(--t3)">Trefiladora</label><select id="necstLzMaq" style="padding:7px;border:1.5px solid var(--bdr2);border-radius:7px;font-size:12px"></select></div></div><div class="mft"><button class="tbtn" onclick="closeLanzarST()">Cancelar</button><button class="tbtn pri" onclick="confirmLanzarST()">Lanzar</button></div></div></div>
+
+
+<!-- ===== TUTORIAL + TOUR SYSTEM v19 ===== -->
+
+<style>
+/* TUTORIAL OVERLAY */
+#tutOvl{display:none;position:fixed;inset:0;z-index:80000;background:rgba(10,15,40,.85);overflow-y:auto;font-family:var(--f)}
+.tutCard{max-width:780px;margin:36px auto;background:#fff;border-radius:16px;box-shadow:0 16px 60px rgba(0,0,0,.5);overflow:hidden;animation:tutUp .35s ease}
+@keyframes tutUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+.tutHd{background:linear-gradient(135deg,#1C2B4A,#2D4278);color:#fff;padding:24px 28px 20px;position:relative;text-align:center}
+.tutHd .tutIco{font-size:44px;display:block;margin-bottom:4px}
+.tutHd h2{margin:0;font-size:22px;font-weight:700}
+.tutHd .tutSub{opacity:.7;font-size:13px;margin-top:3px}
+.tutX{position:absolute;top:12px;right:16px;background:rgba(255,255,255,.18);border:none;color:#fff;width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:20px;display:flex;align-items:center;justify-content:center;transition:.2s}
+.tutX:hover{background:rgba(255,255,255,.35)}
+.tutBd{padding:22px 28px;color:#333;font-size:14.5px;line-height:1.7}
+.tutBd h3{color:#1C2B4A;font-size:16px;margin:16px 0 6px;border-left:4px solid #2563EB;padding-left:10px}
+.tutBd h3:first-child{margin-top:0}
+.tutBd ul{margin:4px 0 10px 16px}
+.tutBd ul li{margin-bottom:4px}
+.tutK{background:#EFF6FF;color:#1D4ED8;padding:1px 6px;border-radius:4px;font-weight:600;font-size:12.5px;display:inline-block}
+.tutEx{background:linear-gradient(135deg,#FFFBEB,#FEF3C7);border-left:5px solid #F59E0B;border-radius:8px;padding:12px 16px;margin:12px 0;font-size:13.5px}
+.tutEx b{color:#92400E}
+.tutFt{display:flex;align-items:center;justify-content:space-between;padding:14px 28px;border-top:1px solid #E5E7EB;background:#F9FAFB}
+.tutPg{font-size:12px;color:#888;font-weight:600}
+.tutNav{display:flex;gap:8px}
+.tutBtn{border:none;border-radius:8px;padding:9px 20px;font-size:13px;font-weight:600;cursor:pointer;transition:.2s}
+.tutBtn:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(0,0,0,.12)}
+.tutPrv{background:#E5E7EB;color:#374151}.tutNxt{background:#2563EB;color:#fff}.tutFin{background:#059669;color:#fff}
+.tutProbar{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,#7C3AED,#6D28D9);color:#fff;border:none;border-radius:8px;padding:8px 16px;font-size:13px;font-weight:700;cursor:pointer;margin:6px 4px 6px 0;transition:.2s}
+.tutProbar:hover{filter:brightness(1.15);transform:translateY(-1px)}
+
+/* TOUR SPOTLIGHT - SOLO tourHole con box-shadow gigante */
+#tourHole{
+  display:none;position:fixed;z-index:90001;
+  border-radius:8px;
+  box-shadow:0 0 0 9999px rgba(0,0,0,0.6);
+  border:2px solid rgba(37,99,235,0.7);
+  pointer-events:none;
+  transition:all .35s ease;
+}
+#tourTooltip{
+  display:none;position:fixed;z-index:90002;
+  background:#fff;border-radius:12px;
+  box-shadow:0 8px 32px rgba(0,0,0,.3);
+  max-width:420px;width:92vw;
+  pointer-events:auto;
+  animation:ttPop .3s ease;
+}
+@keyframes ttPop{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
+#tourTooltip .ttHd{background:linear-gradient(135deg,#7C3AED,#5B21B6);color:#fff;padding:12px 16px;border-radius:12px 12px 0 0;display:flex;align-items:center;gap:8px}
+#tourTooltip .ttHd .ttStep{background:rgba(255,255,255,.25);border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex-shrink:0}
+#tourTooltip .ttHd .ttTitle{font-size:14px;font-weight:700;flex:1}
+#tourTooltip .ttBd{padding:14px 16px;font-size:13.5px;line-height:1.6;color:#333}
+#tourTooltip .ttFt{padding:10px 16px;border-top:1px solid #E5E7EB;display:flex;justify-content:space-between;align-items:center}
+.ttBtn{border:none;border-radius:7px;padding:8px 18px;font-size:12.5px;font-weight:600;cursor:pointer;transition:.2s}
+.ttBtnNxt{background:#7C3AED;color:#fff}.ttBtnNxt:hover{background:#6D28D9}
+.ttBtnExit{background:#E5E7EB;color:#374151}.ttBtnExit:hover{background:#D1D5DB}
+.ttBtnBack{background:#F3E8FF;color:#7C3AED}.ttBtnBack:hover{background:#EDE9FE}
+.ttAuto{display:inline-block;background:#FEF3C7;color:#92400E;font-size:11px;font-weight:700;padding:2px 8px;border-radius:4px;margin-top:6px}
+</style>
+
+<div id="tutOvl"><div class="tutCard" id="tutCard"></div></div>
+<div id="tourHole"></div>
+<div id="tourTooltip"></div>
+<script>
+(function(){
+/* ===== SLIDES ===== */
+var S=[
+{icon:"\uD83C\uDF93",title:"¡Bienvenido al Tutorial!",sub:"Aprende a usar GPx Ferromallas",scr:null,body:'\
+<h3>¿Qué vas a aprender?</h3>\
+<ul>\
+<li>\uD83D\uDCC5 <b>Calendario</b> — Turnos, horarios y paradas</li>\
+<li>⚡ <b>Velocidades</b> — Materiales, Tn/h y OEE</li>\
+<li>\uD83D\uDD04 <b>Tiempos de Cambio</b> — Matriz de cambios entre formatos</li>\
+<li>\uD83D\uDCE6 <b>Necesidades PT</b> — Planificación de producto terminado</li>\
+<li>\uD83E\uDDF5 <b>Necesidades ST</b> — Descomposición BOM de semiterminado</li>\
+<li>\uD83C\uDFED <b>Control Producción</b> — Gestión de órdenes en tiempo real</li>\
+</ul>\
+<p>En cada pantalla podrás pulsar <b>«▶ Probar»</b> para ver una <b>simulación guiada paso a paso</b> directamente sobre la interfaz real.</p>\
+<div class="tutEx"><b>\uD83D\uDCA1 Consejo:</b> Navega con los botones inferiores. Puedes salir en cualquier momento con la ✕.</div>\
+'},
+{icon:"\uD83D\uDCC5",title:"Pantalla: Calendario",sub:"Turnos, horarios y paradas por máquina",scr:"cal",body:'\
+<h3>Funcionalidades principales</h3>\
+<ul>\
+<li><b>Selector de Máquina / Año / Mes</b> — Navega al calendario de cualquier máquina y periodo.</li>\
+<li><b>Activar/Desactivar turnos</b> — Los checkboxes de M/T/N controlan si hay producción ese turno.</li>\
+<li><b>Horarios editables</b> — Edita hora inicio y fin haciendo clic en las celdas.</li>\
+<li><b>Paradas</b> — Añade paradas planificadas con el botón «+».</li>\
+<li><span class="tutK">\uD83D\uDCCB Copiar</span> — Replica la configuración a otra máquina.</li>\
+<li><span class="tutK">✓ Defecto</span> — Restaura horarios estándar.</li>\
+</ul>\
+<div class="tutEx"><b>\uD83D\uDCA1 Ejemplo:</b> Desactiva el turno de Noche del lunes y verás cómo se reduce el resumen de horas productivas.</div>\
+<p>\
+<button class="tutProbar" onclick="launchTour(\'cal_toggle\')">▶ Probar: Activar/desactivar turno</button>\
+<button class="tutProbar" onclick="launchTour(\'cal_parada\')">▶ Probar: Añadir parada</button>\
+<button class="tutProbar" onclick="launchTour(\'cal_copy\')">▶ Probar: Copiar a otra máquina</button>\
+</p>\
+'},
+{icon:"⚡",title:"Pantalla: Velocidades",sub:"Materiales, velocidades y Tn/h",scr:"vel",body:'\
+<h3>Funcionalidades principales</h3>\
+<ul>\
+<li><b>Velocidad Tn/Hora</b> — KPI editable por máquina, usado como respaldo para calcular tiempos de producción cuando un material no tiene velocidad propia definida.</li>\
+<li><b>Tabla de materiales</b> — Cada fila es un material con velocidad, Tn/h y % OEE.</li>\
+<li><span class="tutK">+ Añadir</span> / <span class="tutK">× Eliminar</span> — Gestiona los materiales.</li>\
+</ul>\
+<div class="tutEx"><b>\uD83D\uDCA1 Ejemplo:</b> Si un material no tiene velocidad definida, configura la Velocidad Tn/Hora de la máquina para que Control de Producción pueda estimar sus tiempos (seguirá mostrando el aviso ⚠).</div>\
+<p>\
+<button class="tutProbar" onclick="launchTour(\'vel_oee\')">▶ Probar: Modificar Velocidad Tn/Hora</button>\
+<button class="tutProbar" onclick="launchTour(\'vel_addmat\')">▶ Probar: Añadir material</button>\
+</p>\
+'},
+{icon:"\uD83D\uDD04",title:"Pantalla: Tiempos de Cambio",sub:"Matriz de tiempos entre formatos",scr:"chg",body:'\
+<h3>Funcionalidades principales</h3>\
+<ul>\
+<li><b>Matriz de combinaciones</b> — Cada celda = minutos de cambio.</li>\
+<li><b>Soldadoras:</b> 4 dimensiones (Fmt, Dia, Anc, Lar)</li>\
+<li><b>Trefiladoras:</b> solo Diámetro</li>\
+<li><b>Filtros</b> — Filtra combinaciones específicas.</li>\
+</ul>\
+<div class="tutEx"><b>\uD83D\uDCA1 Ejemplo:</b> Edita un tiempo de cambio y comprueba cómo se actualiza la matriz al instante.</div>\
+<p><button class="tutProbar" onclick="launchTour(\'chg_edit\')">▶ Probar: Editar tiempo de cambio</button></p>\
+'},
+{icon:"\uD83D\uDCE6",title:"Pantalla: Necesidades PT",sub:"Cálculo de necesidades de Producto Terminado",scr:"nec",body:'\
+<h3>Funcionalidades principales</h3>\
+<ul>\
+<li><span class="tutK">Fecha fin</span> / <span class="tutK">Meses</span> / <span class="tutK">Estrategia</span> — Parámetros de cálculo.</li>\
+<li><b>MTS</b> = contra previsión · <b>MTO</b> = contra pedido</li>\
+<li>Columnas: Cartera, Stock, Planificado, Propuesta, F.Rotura</li>\
+<li><span class="tutK">+N</span> — Expande desglose de cartera o planificado.</li>\
+<li><span class="tutK">\uD83C\uDFED Lanzar a máquina</span> — Crea orden de fabricación.</li>\
+</ul>\
+<div class="tutEx"><b>\uD83D\uDCA1 Ejemplo:</b> Selecciona un material y lánzalo a la Soldadora 1.</div>\
+<p><button class="tutProbar" onclick="launchTour(\'nec_lanzar\')">▶ Probar: Seleccionar y lanzar</button></p>\
+'},
+{icon:"\uD83E\uDDF5",title:"Pantalla: Necesidades ST",sub:"Descomposición BOM de Semiterminado",scr:"necst",body:'\
+<h3>Funcionalidades principales</h3>\
+<ul>\
+<li><b>Descomposición BOM</b> — PT se descompone en alambre por diámetro.</li>\
+<li><span class="tutK">% Tolerancia</span> — Ajuste para mermas.</li>\
+<li>Columnas: Nec.Bruta, Nec.Neta, Stock ST, Planificado, Propuesta</li>\
+<li><span class="tutK">\uD83C\uDFED Lanzar a trefiladora</span> — Crea orden de trefilado.</li>\
+</ul>\
+<div class="tutEx"><b>\uD83D\uDCA1 Ejemplo:</b> Selecciona un alambre y lánzalo a la Trefiladora 1.</div>\
+<p><button class="tutProbar" onclick="launchTour(\'necst_lanzar\')">▶ Probar: Seleccionar y lanzar</button></p>\
+'},
+{icon:"\uD83C\uDFED",title:"Pantalla: Control de Producción",sub:"Gestión de órdenes en tiempo real",scr:"cp",body:'\
+<h3>Estados y acciones</h3>\
+<ul>\
+<li>Estados: <span class="tutK">Planificada</span> → <span class="tutK">En marcha</span> → <span class="tutK">Pausada</span> → <span class="tutK">Finalizada</span></li>\
+<li><b>▶ Iniciar</b> · <b>⏸ Pausar</b> · <b>✓ Finalizar</b> · <b>✎ Modificar</b> · <b>✖ Eliminar</b> · <b>⇄ Mover</b> · <b>↕ Reordenar</b></li>\
+<li><b>Gap/Cambio</b> — Tiempo de cambio entre órdenes consecutivas.</li>\
+<li><b>Drag & Drop</b> — Arrastra órdenes para reordenar.</li>\
+</ul>\
+<div class="tutEx"><b>\uD83D\uDCA1 Ejemplo:</b> Selecciona una orden planificada y pulsa Iniciar.</div>\
+<p>\
+<button class="tutProbar" onclick="launchTour(\'cp_iniciar\')">▶ Probar: Iniciar una orden</button>\
+<button class="tutProbar" onclick="launchTour(\'cp_reordenar\')">▶ Probar: Reordenar órdenes</button>\
+</p>\
+'},
+{icon:"\uD83C\uDF89",title:"¡Tutorial Completado!",sub:"Ya conoces GPx Ferromallas",scr:null,body:'\
+<h3>Resumen</h3>\
+<ul>\
+<li>\uD83D\uDCC5 <b>Calendario</b> — Turnos, horarios y paradas</li>\
+<li>⚡ <b>Velocidades</b> — Materiales, Tn/h y OEE</li>\
+<li>\uD83D\uDD04 <b>Tiempos de Cambio</b> — Matriz entre formatos</li>\
+<li>\uD83D\uDCE6 <b>Necesidades PT</b> — Propuestas MTS/MTO</li>\
+<li>\uD83E\uDDF5 <b>Necesidades ST</b> — Explosión BOM</li>\
+<li>\uD83C\uDFED <b>Control Producción</b> — Estados, acciones, drag & drop</li>\
+</ul>\
+<p style="text-align:center;font-size:18px;margin-top:16px"><b>¡Ya estás listo para planificar! \uD83D\uDE80</b></p>\
+<div class="tutEx"><b>\uD83D\uDCA1 Recuerda:</b> Siempre puedes relanzar el tutorial con el botón <span class="tutK">\uD83C\uDF93 Tutorial</span> de la barra superior.</div>\
+'}
+];
+
+var tCur=0;
+function tRender(){
+var s=S[tCur],n=S.length,isF=(tCur===0),isL=(tCur===n-1);
+if(s.scr&&typeof goScreen==='function')try{goScreen(s.scr);}catch(e){}
+var h='<div class="tutHd"><button class="tutX" onclick="closeTut()">✕</button>';
+h+='<span class="tutIco">'+s.icon+'</span><h2>'+s.title+'</h2><p class="tutSub">'+s.sub+'</p></div>';
+h+='<div class="tutBd">'+s.body+'</div>';
+h+='<div class="tutFt"><span class="tutPg">Paso '+(tCur+1)+' de '+n+'</span><div class="tutNav">';
+if(!isF)h+='<button class="tutBtn tutPrv" onclick="tNav(-1)">← Anterior</button>';
+if(isL)h+='<button class="tutBtn tutFin" onclick="closeTut()">✓ Finalizar</button>';
+else h+='<button class="tutBtn tutNxt" onclick="tNav(1)">Siguiente →</button>';
+h+='</div></div>';
+document.getElementById('tutCard').innerHTML=h;
+document.getElementById('tutOvl').scrollTop=0;
+}
+window.startTutorial=function(){tCur=0;document.getElementById('tutOvl').style.display='block';tRender();};
+window.closeTut=function(){document.getElementById('tutOvl').style.display='none';};
+window.tNav=function(d){var nx=tCur+d;if(nx>=0&&nx<S.length){tCur=nx;tRender();}};
+
+/* ===== TOUR ENGINE ===== */
+var tourSteps=[],tourCur=0,tourReturnSlide=0;
+
+function posTooltip(el){
+var tt=document.getElementById('tourTooltip');
+var r=el.getBoundingClientRect();
+var ttW=tt.offsetWidth||380,ttH=tt.offsetHeight||200;
+var top=r.bottom+14,left=r.left+r.width/2-ttW/2;
+if(top+ttH>window.innerHeight-20) top=r.top-ttH-14;
+if(top<10) top=10;
+if(left+ttW>window.innerWidth-16) left=window.innerWidth-ttW-16;
+if(left<10) left=10;
+tt.style.top=top+'px'; tt.style.left=left+'px';
+}
+
+function posHole(el){
+var h=document.getElementById('tourHole');
+var r=el.getBoundingClientRect();
+var pad=6;
+h.style.left=(r.left-pad)+'px';
+h.style.top=(r.top-pad)+'px';
+h.style.width=(r.width+pad*2)+'px';
+h.style.height=(r.height+pad*2)+'px';
+h.style.display='block';
+}
+
+function tourRenderStep(){
+if(tourCur>=tourSteps.length){tourEnd();return;}
+var step=tourSteps[tourCur];
+var el=document.querySelector(step.target);
+if(!el){tourCur++;tourRenderStep();return;}
+el.scrollIntoView({behavior:'smooth',block:'center'});
+setTimeout(function(){
+var el2=document.querySelector(step.target);
+if(!el2){tourCur++;tourRenderStep();return;}
+posHole(el2);
+var tt=document.getElementById('tourTooltip');
+var isLast=(tourCur===tourSteps.length-1);
+var h='<div class="ttHd"><span class="ttStep">'+(tourCur+1)+'</span><span class="ttTitle">'+step.title+'</span></div>';
+h+='<div class="ttBd">'+step.text;
+if(step.auto)h+='<div class="ttAuto">⚡ Acción automática — observa el cambio</div>';
+h+='</div><div class="ttFt">';
+h+='<button class="ttBtn ttBtnExit" onclick="tourExit()">✕ Salir</button>';
+h+='<div style="display:flex;gap:6px">';
+if(tourCur>0) h+='<button class="ttBtn ttBtnBack" onclick="tourBack()">← Atrás</button>';
+if(isLast) h+='<button class="ttBtn ttBtnNxt" onclick="tourEnd()">\uD83D\uDD19 Volver al tutorial</button>';
+else h+='<button class="ttBtn ttBtnNxt" onclick="tourNext()">Siguiente paso →</button>';
+h+='</div></div>';
+tt.innerHTML=h;
+tt.style.display='block';
+posTooltip(el2);
+if(step.auto)setTimeout(function(){execAction(step);},700);
+},400);
+}
+
+function execAction(step){
+var el=document.querySelector(step.target);
+if(!el)return;
+if(step.action==='click'){el.click();}
+else if(step.action==='check'){el.checked=!el.checked;el.dispatchEvent(new Event('change',{bubbles:true}));}
+else if(step.action==='setValue'){el.value=step.value;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));}
+else if(step.action==='focus'){el.focus();}
+setTimeout(function(){
+var el2=document.querySelector(step.target);
+if(el2){posHole(el2);posTooltip(el2);}
+},350);
+}
+
+window.tourNext=function(){tourCur++;tourRenderStep();};
+window.tourBack=function(){if(tourCur>0){tourCur--;tourRenderStep();}};
+window.tourExit=function(){
+document.getElementById('tourTooltip').style.display='none';
+document.getElementById('tourHole').style.display='none';
+tourSteps=[];tourCur=0;
+};
+window.tourEnd=function(){
+tourExit();
+document.getElementById('tutOvl').style.display='block';
+tCur=tourReturnSlide;tRender();
+};
+
+var scrMap={cal_toggle:'cal',cal_parada:'cal',cal_copy:'cal',vel_oee:'vel',vel_addmat:'vel',chg_edit:'chg',nec_lanzar:'nec',necst_lanzar:'necst',cp_iniciar:'cp',cp_reordenar:'cp'};
+
+window.launchTour=function(id){
+tourReturnSlide=tCur;
+document.getElementById('tutOvl').style.display='none';
+tourCur=0;
+if(scrMap[id]&&typeof goScreen==='function')goScreen(scrMap[id]);
+setTimeout(function(){
+tourSteps=buildSteps(id);
+tourRenderStep();
+},700);
+};
+
+function buildSteps(id){
+switch(id){
+case 'cal_toggle': return [
+{target:'#selMac',title:'Selector de máquina',text:'Aquí eliges la máquina cuyo calendario quieres ver. Actualmente está seleccionada la primera.'},
+{target:'#selY',title:'Selector de año',text:'Selecciona el año para el calendario.'},
+{target:'#selM',title:'Selector de mes',text:'Selecciona el mes que quieres configurar.'},
+{target:'.cal-wrap tbody td.tdck input[type=checkbox]',title:'Activar/desactivar turno',text:'Este checkbox controla si el turno está activo. Al desmarcarlo se recalculan las horas.',auto:true,action:'check'},
+{target:'.cal-wrap tbody tr.summary td:nth-child(2)',title:'Resumen actualizado',text:'¡Mira! El resumen mensual se ha actualizado con las nuevas horas disponibles.'}
+];
+case 'cal_parada': return [
+{target:'.cal-wrap tbody td.tdpar button',title:'Botón de paradas',text:'Pulsa «+» para abrir el gestor de paradas del turno.',auto:true,action:'click'},
+{target:'#parNewS',title:'Hora inicio',text:'Introduce la hora de inicio de la parada planificada.'},
+{target:'#parNewE',title:'Hora fin',text:'Introduce la hora de fin. Si excede el turno, se traslada al siguiente.'},
+{target:'.par-add .tbtn',title:'Añadir parada',text:'Pulsa «+ Añadir» para registrar la parada.',auto:true,action:'click'},
+{target:'#parModal .mft .tbtn',title:'Cerrar',text:'Cierra el modal. Las horas del resumen se habrán actualizado.',auto:true,action:'click'}
+];
+case 'cal_copy': return [
+{target:'#selMac',title:'Máquina origen',text:'Esta es la máquina cuya configuración se copiará.'},
+{target:'.p-body .tbtn.amb',title:'Botón Copiar',text:'Pulsa «Copiar a otra máquina» para abrir el modal.',auto:true,action:'click'},
+{target:'#cpTarget',title:'Máquina destino',text:'Selecciona la máquina a la que quieres copiar.'},
+{target:'#copyModal .mft .tbtn.pri',title:'Confirmar',text:'Pulsa Copiar para replicar la configuración completa.'}
+];
+case 'vel_oee': return [
+{target:'#velMac',title:'Selector de máquina',text:'Selecciona la máquina para ver sus velocidades.'},
+{target:'#kpiTnHora',title:'Velocidad Tn/Hora',text:'Define aquí la Velocidad Tn/Hora de la máquina. La cambiamos a 5 Tn/h.',auto:true,action:'setValue',value:'5'},
+{target:'#kpiTnHora',title:'Valor de respaldo',text:'¡Listo! Este valor se usará para estimar los tiempos de producción de los materiales que no tengan su propia velocidad definida en la tabla.'}
+];
+case 'vel_addmat': return [
+{target:'.panel .p-head .tbtn.pri',title:'Añadir material',text:'Pulsa para abrir el formulario.',auto:true,action:'click'},
+{target:'#nmCodigo',title:'Código del material',text:'Introduce el código identificador del material (ej: 5051515050).'},
+{target:'#nmNombre',title:'Nombre',text:'Introduce la descripción del material.'},
+{target:'#nmVel',title:'Velocidad',text:'Define la velocidad de producción (AT/MIN o m/s).'},
+{target:'#matModal .mft .tbtn:last-child',title:'Confirmar',text:'Pulsa «Añadir material» para guardarlo en la tabla.'}
+];
+case 'chg_edit': return [
+{target:'#chgMac',title:'Máquina',text:'Selecciona la máquina cuyos tiempos de cambio quieres editar.'},
+{target:'.chg-wrap tbody tr:first-child td:last-child input',title:'Editar minutos',text:'Edita el tiempo de cambio. Lo cambiamos a 35 min.',auto:true,action:'setValue',value:'35'}
+];
+case 'nec_lanzar': return [
+{target:'#necFecha',title:'Fecha fin',text:'Configura el horizonte de cálculo de necesidades.'},
+{target:'#necMeses',title:'Meses media',text:'Meses de histórico para calcular la media de demanda.'},
+{target:'.nec-wrap tbody tr:first-child td:first-child input',title:'Seleccionar material',text:'Marcamos el checkbox del primer material.',auto:true,action:'check'},
+{target:'button[onclick*="openLanzar"]',title:'Lanzar a máquina',text:'Pulsamos «Lanzar a máquina» para crear la orden.',auto:true,action:'click'},
+{target:'#lzOrden',title:'Nº de orden',text:'Número autogenerado (OF-XXXX).'},
+{target:'#lzCant',title:'Cantidad',text:'Precargada con la propuesta. Puedes modificarla.'},
+{target:'#lzMaq',title:'Máquina destino',text:'Elige la soldadora donde lanzar la orden.'},
+{target:'#lanzModal .mft .tbtn:first-child',title:'Cerrar (demo)',text:'Cerramos sin confirmar para la demostración.',auto:true,action:'click'}
+];
+case 'necst_lanzar': return [
+{target:'#necstTol',title:'% Tolerancia',text:'Ajusta la tolerancia para cubrir mermas.'},
+{target:'.nec-wrap tbody tr:first-child td:first-child input',title:'Seleccionar alambre',text:'Marcamos el primer alambre.',auto:true,action:'check'},
+{target:'button[onclick*="openLanzarST"]',title:'Lanzar a trefiladora',text:'Pulsamos «Lanzar a trefiladora».',auto:true,action:'click'},
+{target:'#lzSTOrden',title:'Nº de orden',text:'Orden autogenerada (OFT-XXXX).'},
+{target:'#lzSTCant',title:'Cantidad (kg)',text:'Propuesta en kilogramos.'},
+{target:'#necstLzMaq',title:'Trefiladora',text:'Selecciona la trefiladora destino.'},
+{target:'#lanzSTModal .mft .tbtn:first-child',title:'Cerrar (demo)',text:'Cerramos sin confirmar.',auto:true,action:'click'}
+];
+case 'cp_iniciar': return [
+{target:'#cpMac',title:'Máquina',text:'Selecciona la máquina cuyas órdenes quieres gestionar.'},
+{target:'.cp-wrap tbody tr:nth-child(2) td:first-child input',title:'Seleccionar orden',text:'Marcamos una orden no finalizada.',auto:true,action:'check'},
+{target:'button[onclick*="cpIniciarSel"]',title:'Botón Iniciar',text:'Pulsamos «▶ Iniciar» para poner la orden en marcha.'},
+{target:'.cp-wrap tbody tr:nth-child(2) td:nth-child(2)',title:'Estado actualizado',text:'El estado ha cambiado. Las fechas se han recalculado automáticamente.'}
+];
+case 'cp_reordenar': return [
+{target:'#cpMac',title:'Máquina',text:'Asegúrate de tener la máquina correcta seleccionada.'},
+{target:'button[onclick*="cpReordenar"]',title:'Reordenar',text:'Pulsamos «↕ Reordenar» para abrir el panel de drag & drop.',auto:true,action:'click'},
+{target:'#reordList .reord-item:first-child',title:'Arrastra para reordenar',text:'Arrastra las tarjetas arriba o abajo para cambiar la secuencia de producción.'},
+{target:'#reordModal .mft .tbtn:first-child',title:'Cerrar (demo)',text:'Cancelamos para no modificar. En producción pulsa «✓ Aplicar».',auto:true,action:'click'}
+];
+default: return [{target:'body',title:'Tour',text:'Este tour no está disponible aún.'}];
+}
+}
+
+/* Reposition on resize */
+window.addEventListener('resize',function(){
+if(tourSteps.length>0&&tourCur<tourSteps.length){
+var el=document.querySelector(tourSteps[tourCur].target);
+if(el){posHole(el);posTooltip(el);}
+}
+});
+
+})();
+</script>
+
+<!-- ===== FIN TUTORIAL v19 ===== -->
+
+</body>
+</html>
