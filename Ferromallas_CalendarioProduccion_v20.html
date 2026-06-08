@@ -266,7 +266,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--t1);font-
 <label style="margin-left:14px">% Seguridad</label><input type="number" id="mmppSeg" value="10" min="0" step="0.5" style="width:75px;padding:5px 8px;border:1.5px solid var(--bdr2);border-radius:7px;font-family:var(--mo);font-size:12px;font-weight:700" onchange="renderMMPP()">
 <button class="tbtn pri" onclick="renderMMPP()">🔄 Recalcular</button>
 </div></div></div>
-<div class="ibox"><span>ℹ</span><span><b>Tn Previsiones</b> = previsión mensual media de mallas prorateada por regla de tres hasta la <b>Fecha fin</b>. <b>Stock Trefilado</b>: para Ø5,5 se considera el stock de trefilado de Ø5,0 (resto, su propio diámetro). <b>Stock Alambrón</b>: siempre el de su propio diámetro. <b>Propuesta de Pedido</b> = [MAX(Tn Previsiones, Tn Cartera) − Stock Trefilado Planta − Stock Alambrón Planta] × (100% + % Seguridad).</span></div>
+<div class="ibox"><span>ℹ</span><span><b>Tn Previsiones</b> y <b>Tn Cartera</b> se obtienen a partir de las previsiones de venta y la cartera de pedidos de cada material de malla (Necesidades PT), convertidas a toneladas de materia prima según su Ø y prorateadas por regla de tres hasta la <b>Fecha fin</b> — pulsa <b>+</b> para ver el desglose por material de malla. <b>Stock Trefilado</b>: para Ø5,5 se considera el stock de trefilado de Ø5,0 (resto, su propio diámetro). <b>Stock Alambrón</b>: siempre el de su propio diámetro. <b>Propuesta de Pedido</b> = [MAX(Tn Previsiones, Tn Cartera) − Stock Trefilado Planta − Stock Alambrón Planta] × (100% + % Seguridad).</span></div>
 <div class="panel"><div class="p-head"><div class="p-title">Necesidades MMPP (Materia Prima)</div></div>
 <div class="p-body" style="padding:10px"><div class="nec-wrap"><table id="mmppTbl"></table></div></div></div>
 </div>
@@ -642,41 +642,62 @@ function getAllSoldOrders(){var orders=[];var soldMacs=GROUPS[0].m;soldMacs.forE
 function getSTplanByDia(dia){var arr=[];ST_PLAN_TREF.forEach(function(p){if(p.dia===dia)arr.push(p);});return arr;}
 
 /* ════ NECESIDADES MMPP (MATERIA PRIMA) ════ */
-var MMPP_TREF_STOCK={4:8,4.5:10,5:14,5.5:6,6:12,7:5,8:20,10:4,12:3};
-var MMPP_ALM_STOCK={4:20,4.5:9,5:22,5.5:16,6:30,7:8,8:15,10:7,12:5};
+var MMPP_TREF_STOCK={4:0.4,4.5:0.3,5:0.3,5.5:0.2,6:0.2,7:0.3,8:0.5,10:0.1,12:0.05};
+var MMPP_ALM_STOCK={4:0.6,4.5:0.4,5:0.5,5.5:0.4,6:0.3,7:0.4,8:0.7,10:0.15,12:0.1};
 var MMPP_DATA=[
-{diametro:4.0,nombre:"Alambrón Ø4.0 mm",prevMensual:[32,35,30,33,38,31,34,29,36,33,35,32],trefRef:4.0,cartera:[{num:"PC-3401",fEntr:"2026-06-18",cantPend:14},{num:"PC-3455",fEntr:"2026-07-22",cantPend:18},{num:"PC-3502",fEntr:"2026-09-05",cantPend:12}]},
-{diametro:4.5,nombre:"Alambrón Ø4.5 mm",prevMensual:[28,30,26,29,32,27,31,25,30,28,29,27],trefRef:4.5,cartera:[{num:"PC-3410",fEntr:"2026-06-25",cantPend:16},{num:"PC-3470",fEntr:"2026-08-02",cantPend:13}]},
-{diametro:5.0,nombre:"Alambrón Ø5.0 mm",prevMensual:[55,58,52,56,60,54,57,51,59,55,58,53],trefRef:5.0,cartera:[{num:"PC-3420",fEntr:"2026-06-15",cantPend:32},{num:"PC-3480",fEntr:"2026-07-28",cantPend:28},{num:"PC-3530",fEntr:"2026-09-12",cantPend:24}]},
-{diametro:5.5,nombre:"Alambrón Ø5.5 mm",prevMensual:[40,42,38,41,45,39,43,37,44,40,42,39],trefRef:5.0,cartera:[{num:"PC-3430",fEntr:"2026-06-20",cantPend:22},{num:"PC-3490",fEntr:"2026-08-10",cantPend:19}]},
-{diametro:6.0,nombre:"Alambrón Ø6.0 mm",prevMensual:[48,50,45,49,52,47,51,44,50,48,49,46],trefRef:6.0,cartera:[{num:"PC-3440",fEntr:"2026-06-28",cantPend:26},{num:"PC-3500",fEntr:"2026-08-18",cantPend:21}]},
-{diametro:7.0,nombre:"Alambrón Ø7.0 mm",prevMensual:[22,24,20,23,26,21,25,19,24,22,23,21],trefRef:7.0,cartera:[{num:"PC-3445",fEntr:"2026-07-05",cantPend:11}]},
-{diametro:8.0,nombre:"Alambrón Ø8.0 mm",prevMensual:[34,36,31,35,38,33,37,30,36,34,35,32],trefRef:8.0,cartera:[{num:"PC-3450",fEntr:"2026-07-12",cantPend:17},{num:"PC-3510",fEntr:"2026-09-02",cantPend:15}]},
-{diametro:10.0,nombre:"Alambrón Ø10.0 mm",prevMensual:[18,20,16,19,22,17,21,15,20,18,19,17],trefRef:10.0,cartera:[{num:"PC-3460",fEntr:"2026-07-20",cantPend:9}]},
-{diametro:12.0,nombre:"Alambrón Ø12.0 mm",prevMensual:[12,14,10,13,16,11,15,9,14,12,13,11],trefRef:12.0,cartera:[{num:"PC-3465",fEntr:"2026-08-05",cantPend:7}]}
+{diametro:4.0,nombre:"Alambrón Ø4.0 mm",trefRef:4.0},
+{diametro:4.5,nombre:"Alambrón Ø4.5 mm",trefRef:4.5},
+{diametro:5.0,nombre:"Alambrón Ø5.0 mm",trefRef:5.0},
+{diametro:5.5,nombre:"Alambrón Ø5.5 mm",trefRef:5.0},
+{diametro:6.0,nombre:"Alambrón Ø6.0 mm",trefRef:6.0},
+{diametro:7.0,nombre:"Alambrón Ø7.0 mm",trefRef:7.0},
+{diametro:8.0,nombre:"Alambrón Ø8.0 mm",trefRef:8.0},
+{diametro:10.0,nombre:"Alambrón Ø10.0 mm",trefRef:10.0},
+{diametro:12.0,nombre:"Alambrón Ø12.0 mm",trefRef:12.0}
 ];
 function initMMPPFecha(){var d=new Date();d.setMonth(d.getMonth()+1);d.setDate(0);document.getElementById("mmppFecha").value=d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);}
 function diasHFmmpp(){var v=document.getElementById("mmppFecha").value;if(!v)return 30;var h=new Date();h.setHours(0,0,0,0);var f=new Date(v+"T00:00:00");var d=Math.ceil((f-h)/864e5);return d>0?d:1;}
 function diasDMmmpp(){var v=document.getElementById("mmppFecha").value;if(!v)return 30;var f=new Date(v+"T00:00:00");return new Date(f.getFullYear(),f.getMonth()+1,0).getDate();}
 function fmtTn(v){var c=v>0?"pos":v<0?"neg":"zero";return '<span class="nv '+c+'">'+v.toLocaleString(undefined,{minimumFractionDigits:1,maximumFractionDigits:2})+'</span>';}
+function mmppDesglose(fF,ra){
+  var agg={};
+  function ent(d){if(!agg[d])agg[d]={prevTn:0,cartTn:0,items:{}};return agg[d];}
+  NEC_DATA.forEach(function(m){
+    var dia=codToDiam(m.cod),kgUd=getPTkgUd(m.cod);
+    var ppUnits=0,cartUnits=0;
+    if(m.est==="MTS"){
+      ppUnits=Math.round(cPr(m.ventas,12)*ra);
+      (m.pedidosCartera||[]).forEach(function(p){if(!fF||p.fEntr<=fF)cartUnits+=p.cantPend;});
+    }else{
+      (m.pedidos||[]).forEach(function(p){if(!fF||p.fEntr<=fF)cartUnits+=p.cant;});
+    }
+    var prevTn=(ppUnits*kgUd)/1000,cartTn=(cartUnits*kgUd)/1000;
+    if(!prevTn&&!cartTn)return;
+    var a=ent(dia);a.prevTn+=prevTn;a.cartTn+=cartTn;
+    if(!a.items[m.cod])a.items[m.cod]={cod:m.cod,nom:m.nom,prevTn:0,cartTn:0};
+    a.items[m.cod].prevTn+=prevTn;a.items[m.cod].cartTn+=cartTn;
+  });
+  return agg;
+}
 window.renderMMPP=function(){
   var fF=document.getElementById("mmppFecha").value;
   var segInp=document.getElementById("mmppSeg");
   var seg=parseFloat(segInp.value);
   if(isNaN(seg)||seg<0){seg=0;segInp.value=0;}
   var di=diasHFmmpp(),dm=diasDMmmpp(),ra=di/dm;
+  var ag=mmppDesglose(fF,ra);
   var rows=[];
   MMPP_DATA.forEach(function(m){
-    var pm=cPr(m.prevMensual,12);
-    var prevTn=Math.round(pm*ra*100)/100;
-    var filtCart=(m.cartera||[]).filter(function(c){return !fF||c.fEntr<=fF;});
-    var cartTn=0;filtCart.forEach(function(c){cartTn+=c.cantPend;});
-    cartTn=Math.round(cartTn*100)/100;
+    var a=ag[m.diametro]||{prevTn:0,cartTn:0,items:{}};
+    var prevTn=Math.round(a.prevTn*100)/100;
+    var cartTn=Math.round(a.cartTn*100)/100;
+    var desglose=[];
+    for(var k in a.items){var it=a.items[k];desglose.push({cod:it.cod,nom:it.nom,prevTn:Math.round(it.prevTn*100)/100,cartTn:Math.round(it.cartTn*100)/100});}
     var stockTref=MMPP_TREF_STOCK[m.trefRef]||0;
     var stockAlm=MMPP_ALM_STOCK[m.diametro]||0;
     var base=Math.max(prevTn,cartTn)-stockTref-stockAlm;
     var prop=Math.round(Math.max(0,base)*(1+seg/100)*100)/100;
-    rows.push({diametro:m.diametro,nombre:m.nombre,prevTn:prevTn,cartTn:cartTn,cartera:filtCart,stockTref:stockTref,trefRef:m.trefRef,stockAlm:stockAlm,prop:prop});
+    rows.push({diametro:m.diametro,nombre:m.nombre,prevTn:prevTn,cartTn:cartTn,desglose:desglose,stockTref:stockTref,trefRef:m.trefRef,stockAlm:stockAlm,prop:prop});
   });
   var T=document.getElementById("mmppTbl");T.innerHTML="";
   var hd=document.createElement("thead"),hr=document.createElement("tr");
@@ -690,10 +711,10 @@ window.renderMMPP=function(){
     tr.appendChild(Object.assign(document.createElement("td"),{innerHTML:'<span style="font-family:var(--mo);font-weight:700">'+matCode+'</span>'}));
     tr.appendChild(Object.assign(document.createElement("td"),{innerHTML:'<b>'+r.nombre+'</b>'}));
     tr.appendChild(Object.assign(document.createElement("td"),{innerHTML:'<span style="font-family:var(--mo);font-weight:700;color:var(--blu)">Ø'+r.diametro+'</span>'}));
-    tr.appendChild(Object.assign(document.createElement("td"),{innerHTML:fmtTn(r.prevTn)}));
-    var cH=fmtTn(r.cartTn);
-    if(r.cartera.length){cH+='<button class="exp-btn">+ '+r.cartera.length+'</button><div class="exp-panel"><table><thead><tr><th>Pedido</th><th>F.Entr</th><th>Pend. (Tn)</th></tr></thead><tbody>';r.cartera.forEach(function(c){cH+='<tr><td>'+c.num+'</td><td>'+c.fEntr+'</td><td>'+c.cantPend+'</td></tr>';});cH+='</tbody></table></div>';}
-    tr.appendChild(Object.assign(document.createElement("td"),{innerHTML:cH}));
+    var pH=fmtTn(r.prevTn);
+    if(r.desglose.length){pH+='<button class="exp-btn">+ '+r.desglose.length+'</button><div class="exp-panel"><table><thead><tr><th>Material malla</th><th>Nombre</th><th>Tn Previsiones</th><th>Tn Cartera</th></tr></thead><tbody>';r.desglose.forEach(function(d){pH+='<tr><td>'+d.cod+'</td><td>'+d.nom+'</td><td>'+d.prevTn.toLocaleString()+'</td><td>'+d.cartTn.toLocaleString()+'</td></tr>';});pH+='</tbody></table></div>';}
+    tr.appendChild(Object.assign(document.createElement("td"),{innerHTML:pH}));
+    tr.appendChild(Object.assign(document.createElement("td"),{innerHTML:fmtTn(r.cartTn)}));
     var trH=fmtTn(r.stockTref);
     if(r.trefRef!==r.diametro)trH+=' <span title="Se utiliza el stock de trefilado de Ø'+r.trefRef+'" style="font-size:9px;color:var(--amb);font-weight:700;cursor:help">(Ø'+r.trefRef+')</span>';
     tr.appendChild(Object.assign(document.createElement("td"),{innerHTML:trH}));
