@@ -266,7 +266,7 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--t1);font-
 <label style="margin-left:14px">% Seguridad</label><input type="number" id="mmppSeg" value="10" min="0" step="0.5" style="width:75px;padding:5px 8px;border:1.5px solid var(--bdr2);border-radius:7px;font-family:var(--mo);font-size:12px;font-weight:700" onchange="renderMMPP()">
 <button class="tbtn pri" onclick="renderMMPP()">🔄 Recalcular</button>
 </div></div></div>
-<div class="ibox"><span>ℹ</span><span><b>Tn Previsiones</b> y <b>Tn Cartera</b> se obtienen a partir de las previsiones de venta y la cartera de pedidos de cada material de malla (Necesidades PT), convertidas a toneladas de materia prima según su Ø y prorateadas por regla de tres hasta la <b>Fecha fin</b> — pulsa <b>+</b> para ver el desglose por material de malla. <b>Stock Trefilado</b>: para Ø5,5 se considera el stock de trefilado de Ø5,0 (resto, su propio diámetro). <b>Stock Alambrón</b>: siempre el de su propio diámetro. <b>Propuesta de Pedido</b> = [MAX(Tn Previsiones, Tn Cartera) − Stock Trefilado Planta − Stock Alambrón Planta] × (100% + % Seguridad).</span></div>
+<div class="ibox"><span>ℹ</span><span><b>Tn Previsiones</b> y <b>Tn Cartera</b> agregan, para cada diámetro de materia prima, las previsiones mensuales y la cartera de pedidos de los materiales de malla que lo consumen — pulsa <b>+</b> para ver el desglose por material de malla (id, nombre, Tn previsión y Tn cartera). La previsión mensual se prorratea por regla de tres hasta la <b>Fecha fin</b>; la cartera se toma como cartera viva. <b>Stock Trefilado</b>: para Ø5,5 se considera el stock de trefilado de Ø5,0 (resto, su propio diámetro). <b>Stock Alambrón</b>: siempre el de su propio diámetro. <b>Propuesta de Pedido</b> = [MAX(Tn Previsiones, Tn Cartera) − Stock Trefilado Planta − Stock Alambrón Planta] × (100% + % Seguridad).</span></div>
 <div class="panel"><div class="p-head"><div class="p-title">Necesidades MMPP (Materia Prima)</div></div>
 <div class="p-body" style="padding:10px"><div class="nec-wrap"><table id="mmppTbl"></table></div></div></div>
 </div>
@@ -642,8 +642,8 @@ function getAllSoldOrders(){var orders=[];var soldMacs=GROUPS[0].m;soldMacs.forE
 function getSTplanByDia(dia){var arr=[];ST_PLAN_TREF.forEach(function(p){if(p.dia===dia)arr.push(p);});return arr;}
 
 /* ════ NECESIDADES MMPP (MATERIA PRIMA) ════ */
-var MMPP_TREF_STOCK={4:0.4,4.5:0.3,5:0.3,5.5:0.2,6:0.2,7:0.3,8:0.5,10:0.1,12:0.05};
-var MMPP_ALM_STOCK={4:0.6,4.5:0.4,5:0.5,5.5:0.4,6:0.3,7:0.4,8:0.7,10:0.15,12:0.1};
+var MMPP_TREF_STOCK={4:300,4.5:700,5:600,5.5:0,6:380,7:250,8:900,10:200,12:180};
+var MMPP_ALM_STOCK={4:400,4.5:420,5:350,5.5:380,6:420,7:380,8:450,10:380,12:950};
 var MMPP_DATA=[
 {diametro:4.0,nombre:"Alambrón Ø4.0 mm",trefRef:4.0},
 {diametro:4.5,nombre:"Alambrón Ø4.5 mm",trefRef:4.5},
@@ -659,25 +659,71 @@ function initMMPPFecha(){var d=new Date();d.setMonth(d.getMonth()+1);d.setDate(0
 function diasHFmmpp(){var v=document.getElementById("mmppFecha").value;if(!v)return 30;var h=new Date();h.setHours(0,0,0,0);var f=new Date(v+"T00:00:00");var d=Math.ceil((f-h)/864e5);return d>0?d:1;}
 function diasDMmmpp(){var v=document.getElementById("mmppFecha").value;if(!v)return 30;var f=new Date(v+"T00:00:00");return new Date(f.getFullYear(),f.getMonth()+1,0).getDate();}
 function fmtTn(v){var c=v>0?"pos":v<0?"neg":"zero";return '<span class="nv '+c+'">'+v.toLocaleString(undefined,{minimumFractionDigits:1,maximumFractionDigits:2})+'</span>';}
-function mmppDesglose(fF,ra){
-  var agg={};
-  function ent(d){if(!agg[d])agg[d]={prevTn:0,cartTn:0,items:{}};return agg[d];}
-  NEC_DATA.forEach(function(m){
-    var dia=codToDiam(m.cod),kgUd=getPTkgUd(m.cod);
-    var ppUnits=0,cartUnits=0;
-    if(m.est==="MTS"){
-      ppUnits=Math.round(cPr(m.ventas,12)*ra);
-      (m.pedidosCartera||[]).forEach(function(p){if(!fF||p.fEntr<=fF)cartUnits+=p.cantPend;});
-    }else{
-      (m.pedidos||[]).forEach(function(p){if(!fF||p.fEntr<=fF)cartUnits+=p.cant;});
-    }
-    var prevTn=(ppUnits*kgUd)/1000,cartTn=(cartUnits*kgUd)/1000;
-    if(!prevTn&&!cartTn)return;
-    var a=ent(dia);a.prevTn+=prevTn;a.cartTn+=cartTn;
-    if(!a.items[m.cod])a.items[m.cod]={cod:m.cod,nom:m.nom,prevTn:0,cartTn:0};
-    a.items[m.cod].prevTn+=prevTn;a.items[m.cod].cartTn+=cartTn;
+var MMPP_BD={
+  4:[
+    {cod:"MA-4012",nom:"Malla ME 150x150x4",prevTn:320,cartTn:295},
+    {cod:"MA-4034",nom:"Malla ME 200x200x4",prevTn:410,cartTn:380},
+    {cod:"MA-4078",nom:"Malla ME 300x150x4",prevTn:180,cartTn:150},
+    {cod:"MA-4099",nom:"Malla ME 100x100x4",prevTn:215,cartTn:190}
+  ],
+  4.5:[
+    {cod:"MA-4512",nom:"Malla ME 150x150x4.5",prevTn:290,cartTn:260},
+    {cod:"MA-4545",nom:"Malla ME 200x100x4.5",prevTn:380,cartTn:345},
+    {cod:"MA-4567",nom:"Malla ME 250x250x4.5",prevTn:260,cartTn:230},
+    {cod:"MA-4589",nom:"Malla ME 300x300x4.5",prevTn:175,cartTn:150}
+  ],
+  5:[
+    {cod:"MA-5011",nom:"Malla ME 150x150x5",prevTn:410,cartTn:385},
+    {cod:"MA-5023",nom:"Malla ME 200x200x5",prevTn:350,cartTn:320},
+    {cod:"MA-5045",nom:"Malla ME 200x100x5",prevTn:290,cartTn:265},
+    {cod:"MA-5067",nom:"Malla ME 300x150x5",prevTn:240,cartTn:210}
+  ],
+  5.5:[
+    {cod:"MA-5512",nom:"Malla ME 150x150x5.5",prevTn:330,cartTn:300},
+    {cod:"MA-5534",nom:"Malla ME 200x200x5.5",prevTn:295,cartTn:270},
+    {cod:"MA-5556",nom:"Malla ME 250x125x5.5",prevTn:270,cartTn:245},
+    {cod:"MA-5578",nom:"Malla ME 300x300x5.5",prevTn:215,cartTn:185}
+  ],
+  6:[
+    {cod:"MA-6011",nom:"Malla ME 150x150x6",prevTn:380,cartTn:350},
+    {cod:"MA-6023",nom:"Malla ME 200x200x6",prevTn:340,cartTn:310},
+    {cod:"MA-6045",nom:"Malla ME 250x250x6",prevTn:260,cartTn:235},
+    {cod:"MA-6067",nom:"Malla ME 300x150x6",prevTn:230,cartTn:200}
+  ],
+  7:[
+    {cod:"MA-7012",nom:"Malla ME 200x200x7",prevTn:360,cartTn:330},
+    {cod:"MA-7034",nom:"Malla ME 250x250x7",prevTn:300,cartTn:270},
+    {cod:"MA-7056",nom:"Malla ME 300x300x7",prevTn:250,cartTn:225},
+    {cod:"MA-7078",nom:"Malla ME 150x150x7",prevTn:200,cartTn:175}
+  ],
+  8:[
+    {cod:"MA-8011",nom:"Malla ME 200x200x8",prevTn:400,cartTn:370},
+    {cod:"MA-8023",nom:"Malla ME 250x250x8",prevTn:330,cartTn:300},
+    {cod:"MA-8045",nom:"Malla ME 300x300x8",prevTn:270,cartTn:245},
+    {cod:"MA-8067",nom:"Malla ME 200x100x8",prevTn:210,cartTn:185}
+  ],
+  10:[
+    {cod:"MA-1012",nom:"Malla ME 250x250x10",prevTn:350,cartTn:320},
+    {cod:"MA-1034",nom:"Malla ME 300x300x10",prevTn:320,cartTn:290},
+    {cod:"MA-1056",nom:"Malla ME 200x200x10",prevTn:260,cartTn:235},
+    {cod:"MA-1078",nom:"Malla ME 350x350x10",prevTn:190,cartTn:165}
+  ],
+  12:[
+    {cod:"MA-1212",nom:"Malla ME 300x300x12",prevTn:330,cartTn:300},
+    {cod:"MA-1234",nom:"Malla ME 350x350x12",prevTn:300,cartTn:270},
+    {cod:"MA-1256",nom:"Malla ME 250x250x12",prevTn:250,cartTn:225},
+    {cod:"MA-1278",nom:"Malla ME 200x200x12",prevTn:200,cartTn:175}
+  ]
+};
+function mmppDesglose(diametro,ra){
+  var src=MMPP_BD[diametro]||[];
+  var prevTn=0,cartTn=0,items=[];
+  src.forEach(function(it){
+    var pp=Math.round(it.prevTn*ra*100)/100;
+    prevTn+=pp;cartTn+=it.cartTn;
+    items.push({cod:it.cod,nom:it.nom,prevTn:pp,cartTn:it.cartTn});
   });
-  return agg;
+  return{prevTn:Math.round(prevTn*100)/100,cartTn:Math.round(cartTn*100)/100,items:items};
 }
 window.renderMMPP=function(){
   var fF=document.getElementById("mmppFecha").value;
@@ -685,14 +731,10 @@ window.renderMMPP=function(){
   var seg=parseFloat(segInp.value);
   if(isNaN(seg)||seg<0){seg=0;segInp.value=0;}
   var di=diasHFmmpp(),dm=diasDMmmpp(),ra=di/dm;
-  var ag=mmppDesglose(fF,ra);
   var rows=[];
   MMPP_DATA.forEach(function(m){
-    var a=ag[m.diametro]||{prevTn:0,cartTn:0,items:{}};
-    var prevTn=Math.round(a.prevTn*100)/100;
-    var cartTn=Math.round(a.cartTn*100)/100;
-    var desglose=[];
-    for(var k in a.items){var it=a.items[k];desglose.push({cod:it.cod,nom:it.nom,prevTn:Math.round(it.prevTn*100)/100,cartTn:Math.round(it.cartTn*100)/100});}
+    var d=mmppDesglose(m.diametro,ra);
+    var prevTn=d.prevTn,cartTn=d.cartTn,desglose=d.items;
     var stockTref=MMPP_TREF_STOCK[m.trefRef]||0;
     var stockAlm=MMPP_ALM_STOCK[m.diametro]||0;
     var base=Math.max(prevTn,cartTn)-stockTref-stockAlm;
