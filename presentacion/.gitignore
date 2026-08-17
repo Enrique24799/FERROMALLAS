@@ -1,0 +1,5 @@
+plantilla.pptx
+*.pdf
+slide-*.jpg
+*-thumbs*.jpg
+node_modules/
