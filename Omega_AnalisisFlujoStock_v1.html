@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Analisis del flujo de avisos y ordenes de reparacion frente al flujo propuesto para controlar stock de producto terminado y habilitar MRP.">
+<title>De Reparación a Fabricación</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap">
+<style>
+/* reset mínimo (equivalente al del visor de artefactos) */
+html{-webkit-text-size-adjust:100%}
+body,h1,h2,h3,h4,p,ol,ul,figure,table{margin:0;padding:0}
+ol,ul{list-style:none}
+table{border-collapse:collapse;border-spacing:0}
+img,svg{max-width:100%;display:block}
+</style>
+</head>
+<body>
+<style>
+:root{
+  --ground:#EEF2F9; --surface:#FFFFFF; --surface-2:#F6F8FC; --surface-3:#E9EEF7;
+  --navy:#1C2B4A; --navy-2:#2A3D64; --navy-ink:#FFFFFF;
+  --blue:#2563EB; --blue-soft:#EAF1FE; --blue-edge:#BFD4FB; --blue-deep:#1B4ACB;
+  --red:#C62A2A; --red-soft:#FDEDED; --red-edge:#F4C4C4;
+  --amber:#B36A05; --amber-soft:#FDF4E3; --amber-edge:#F0D7A4;
+  --green:#0A7A56; --green-soft:#E7F6F0; --green-edge:#A9DFC9;
+  --violet:#6D33D6; --violet-soft:#F2ECFD; --violet-edge:#D6C4F7; --on-violet:#FFFFFF;
+  --ink-1:#101827; --ink-2:#37445C; --ink-3:#65718A; --ink-4:#8E99AF;
+  --rule:#DCE3EF; --rule-2:#C6D0E2;
+  --sans:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  --mono:'JetBrains Mono','SFMono-Regular',Consolas,'Liberation Mono',monospace;
+  --shadow:0 1px 2px rgba(16,24,39,.05),0 8px 24px -12px rgba(16,24,39,.18);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --ground:#0D1320; --surface:#151E30; --surface-2:#1B2639; --surface-3:#243046;
+    --navy:#121B2C; --navy-2:#1B2740; --navy-ink:#EAF0FA;
+    --blue:#78A6FF; --blue-soft:#16233D; --blue-edge:#2C4573; --blue-deep:#9DBEFF;
+    --red:#FF9494; --red-soft:#2E1A1C; --red-edge:#5C3033;
+    --amber:#F2BC63; --amber-soft:#2C2213; --amber-edge:#5A4522;
+    --green:#5FD3A8; --green-soft:#12291F; --green-edge:#245140;
+    --violet:#BCA0F5; --violet-soft:#211A35; --violet-edge:#42346B; --on-violet:#150E28;
+    --ink-1:#EDF1F8; --ink-2:#BEC8DA; --ink-3:#93A0B8; --ink-4:#6E7C96;
+    --rule:#28344B; --rule-2:#374560;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px -12px rgba(0,0,0,.7);
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#0D1320; --surface:#151E30; --surface-2:#1B2639; --surface-3:#243046;
+  --navy:#121B2C; --navy-2:#1B2740; --navy-ink:#EAF0FA;
+  --blue:#78A6FF; --blue-soft:#16233D; --blue-edge:#2C4573; --blue-deep:#9DBEFF;
+  --red:#FF9494; --red-soft:#2E1A1C; --red-edge:#5C3033;
+  --amber:#F2BC63; --amber-soft:#2C2213; --amber-edge:#5A4522;
+  --green:#5FD3A8; --green-soft:#12291F; --green-edge:#245140;
+  --violet:#BCA0F5; --violet-soft:#211A35; --violet-edge:#42346B; --on-violet:#150E28;
+  --ink-1:#EDF1F8; --ink-2:#BEC8DA; --ink-3:#93A0B8; --ink-4:#6E7C96;
+  --rule:#28344B; --rule-2:#374560;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px -12px rgba(0,0,0,.7);
+}
+
+*,*::before,*::after{box-sizing:border-box}
+body{
+  margin:0; background:var(--ground); color:var(--ink-1);
+  font-family:var(--sans); font-size:15px; line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+:focus-visible{outline:2.5px solid var(--blue); outline-offset:2px; border-radius:3px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.wrap{max-width:1140px;margin:0 auto;padding:0 28px 96px}
+
+/* ─── Cabecera ─────────────────────────────── */
+.masthead{background:var(--navy);color:var(--navy-ink);margin-bottom:40px;border-bottom:1px solid var(--rule)}
+.masthead .wrap{padding-top:40px;padding-bottom:38px}
+.mh-eyebrow{
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.14em;
+  text-transform:uppercase;color:rgba(255,255,255,.52);margin-bottom:20px;
+}
+.mh-eyebrow .dot{width:4px;height:4px;border-radius:50%;background:rgba(255,255,255,.3)}
+.masthead h1{
+  font-size:clamp(30px,4.6vw,46px);font-weight:800;letter-spacing:-.028em;
+  line-height:1.08;margin:0 0 16px;text-wrap:balance;max-width:26ch;
+}
+.masthead h1 em{font-style:normal;color:#8FB4FF}
+.mh-lead{font-size:16.5px;line-height:1.62;color:rgba(255,255,255,.75);max-width:66ch;margin:0}
+.mh-facts{
+  display:flex;flex-wrap:wrap;gap:0;margin-top:30px;
+  border-top:1px solid rgba(255,255,255,.14);padding-top:22px;
+}
+.mh-fact{padding-right:38px;margin-right:38px;border-right:1px solid rgba(255,255,255,.12)}
+.mh-fact:last-child{border-right:none;margin-right:0;padding-right:0}
+.mh-fact .k{
+  display:block;font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:.12em;
+  text-transform:uppercase;color:rgba(255,255,255,.45);margin-bottom:7px;
+}
+.mh-fact .v{font-size:22px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.mh-fact .v small{font-size:13px;font-weight:500;color:rgba(255,255,255,.6);margin-left:3px}
+
+/* ─── Secciones ────────────────────────────── */
+.sec{margin-bottom:56px}
+.sec-head{display:flex;align-items:baseline;gap:14px;margin-bottom:8px;flex-wrap:wrap}
+.sec-num{
+  font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.1em;
+  color:var(--blue);flex-shrink:0;
+}
+.sec-head h2{
+  font-size:clamp(22px,2.9vw,29px);font-weight:800;letter-spacing:-.024em;
+  margin:0;text-wrap:balance;
+}
+.sec-sub{
+  color:var(--ink-3);font-size:15px;max-width:70ch;margin:0 0 26px;
+  padding-left:calc(12px + 1.6em);
+}
+@media (max-width:640px){.sec-sub{padding-left:0}}
+
+/* ─── Diagrama de flujo ────────────────────── */
+.flow{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.step{
+  display:grid;grid-template-columns:56px minmax(0,1fr) 300px;
+  gap:0 20px;position:relative;padding:0 0 4px;
+}
+.step-rail{position:relative;display:flex;flex-direction:column;align-items:center}
+.step-rail::after{
+  content:"";position:absolute;top:34px;bottom:-4px;width:2px;background:var(--rule-2);
+}
+.step:last-child .step-rail::after{display:none}
+.step-idx{
+  width:32px;height:32px;border-radius:50%;display:grid;place-items:center;
+  font-family:var(--mono);font-size:12px;font-weight:700;
+  background:var(--surface);color:var(--ink-2);border:2px solid var(--rule-2);
+  position:relative;z-index:1;flex-shrink:0;margin-top:14px;
+  font-variant-numeric:tabular-nums;
+}
+.step.is-new .step-idx{background:var(--violet);border-color:var(--violet);color:var(--on-violet)}
+.step-flag:empty{display:none}
+.step-body{padding:14px 0 16px;min-width:0}
+.step-txt{margin:0;font-size:15px;line-height:1.58;color:var(--ink-1)}
+.step-txt strong{font-weight:700}
+.qty{font-family:var(--mono);font-weight:700;font-variant-numeric:tabular-nums;color:var(--blue-deep);white-space:nowrap}
+.step-tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px;align-items:center}
+
+.tcode{
+  display:inline-flex;align-items:center;gap:6px;
+  font-family:var(--mono);font-size:11.5px;font-weight:700;letter-spacing:.02em;
+  background:var(--surface-3);color:var(--ink-1);
+  border:1px solid var(--rule-2);border-radius:5px;padding:3px 8px;white-space:nowrap;
+}
+.tcode .tc-label{font-family:var(--sans);font-size:10.5px;font-weight:600;color:var(--ink-3);letter-spacing:0}
+.tag-new{
+  font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  background:var(--violet-soft);color:var(--violet);border:1px solid var(--violet-edge);
+  border-radius:5px;padding:3px 7px;
+}
+.tag-manual{
+  font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  background:var(--amber-soft);color:var(--amber);border:1px solid var(--amber-edge);
+  border-radius:5px;padding:3px 7px;
+}
+.tag-auto{
+  font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  background:var(--green-soft);color:var(--green);border:1px solid var(--green-edge);
+  border-radius:5px;padding:3px 7px;
+}
+
+.step-flag{padding:14px 0 8px;display:flex;flex-direction:column;gap:8px}
+.flag{
+  background:var(--red-soft);border:1px solid var(--red-edge);
+  border-left:3px solid var(--red);border-radius:7px;padding:9px 12px;
+  font-size:12.5px;line-height:1.5;color:var(--ink-2);
+}
+.flag .flag-k{
+  display:block;font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--red);margin-bottom:4px;
+}
+.flag.is-warn{background:var(--amber-soft);border-color:var(--amber-edge);border-left-color:var(--amber)}
+.flag.is-warn .flag-k{color:var(--amber)}
+.flag.is-good{background:var(--green-soft);border-color:var(--green-edge);border-left-color:var(--green)}
+.flag.is-good .flag-k{color:var(--green)}
+
+@media (max-width:900px){
+  .step{grid-template-columns:44px minmax(0,1fr);gap:0 16px}
+  .step-flag{grid-column:2;padding:0 0 14px}
+  .step-rail::after{bottom:-4px}
+}
+
+/* ─── Balance físico vs sistema ────────────── */
+.ledger{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px;margin-top:8px}
+.led-card{
+  background:var(--surface);border:1px solid var(--rule);border-radius:11px;
+  padding:20px 22px 22px;box-shadow:var(--shadow);
+}
+.led-card.is-bad{border-top:3px solid var(--red)}
+.led-card.is-good{border-top:3px solid var(--green)}
+.led-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:4px}
+.led-head h3{font-size:16px;font-weight:700;letter-spacing:-.015em;margin:0}
+.led-verdict{
+  font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  border-radius:5px;padding:3px 8px;
+}
+.led-verdict.bad{background:var(--red-soft);color:var(--red);border:1px solid var(--red-edge)}
+.led-verdict.good{background:var(--green-soft);color:var(--green);border:1px solid var(--green-edge)}
+.led-note{font-size:12.5px;color:var(--ink-3);margin:0 0 18px}
+.led-row{padding:12px 0;border-top:1px solid var(--rule)}
+.led-row-top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:9px}
+.led-label{font-size:13px;font-weight:600;color:var(--ink-2)}
+.led-delta{
+  font-family:var(--mono);font-size:11.5px;font-weight:700;font-variant-numeric:tabular-nums;
+}
+.led-delta.bad{color:var(--red)} .led-delta.good{color:var(--green)}
+.bar-pair{display:flex;flex-direction:column;gap:6px}
+.bar-line{display:grid;grid-template-columns:74px minmax(0,1fr) 68px;align-items:center;gap:10px}
+.bar-key{
+  font-family:var(--mono);font-size:9.5px;font-weight:600;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--ink-4);
+}
+.bar-track{height:9px;background:var(--surface-3);border-radius:5px;overflow:hidden}
+.bar-fill{height:100%;border-radius:5px;background:var(--blue)}
+.bar-fill.ghost{background:repeating-linear-gradient(45deg,var(--red) 0 5px,transparent 5px 10px);border:1px solid var(--red-edge)}
+.bar-fill.solid-green{background:var(--green)}
+.bar-val{
+  font-family:var(--mono);font-size:12px;font-weight:700;text-align:right;
+  font-variant-numeric:tabular-nums;color:var(--ink-1);
+}
+.bar-val small{font-weight:500;color:var(--ink-4);font-size:10px}
+
+/* ─── Tabla de diagnóstico ─────────────────── */
+.tbl-scroll{overflow-x:auto;border:1px solid var(--rule);border-radius:11px;background:var(--surface);box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;min-width:760px;font-size:14px}
+thead th{
+  background:var(--navy);color:rgba(255,255,255,.88);text-align:left;
+  font-size:10.5px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;
+  padding:11px 16px;white-space:nowrap;font-family:var(--sans);
+}
+tbody td{padding:14px 16px;border-top:1px solid var(--rule);vertical-align:top;color:var(--ink-2);line-height:1.55}
+tbody tr:first-child td{border-top:none}
+tbody td.c-id{font-family:var(--mono);font-weight:700;color:var(--ink-4);font-size:12px;width:44px;font-variant-numeric:tabular-nums}
+tbody td.c-what{color:var(--ink-1);font-weight:600;min-width:210px}
+tbody td.c-step{white-space:nowrap;font-size:12.5px}
+.sev{
+  display:inline-block;font-family:var(--mono);font-size:9.5px;font-weight:700;
+  letter-spacing:.1em;text-transform:uppercase;border-radius:5px;padding:3px 8px;white-space:nowrap;
+}
+.sev.critico{background:var(--red-soft);color:var(--red);border:1px solid var(--red-edge)}
+.sev.alto{background:var(--amber-soft);color:var(--amber);border:1px solid var(--amber-edge)}
+.sev.medio{background:var(--surface-3);color:var(--ink-3);border:1px solid var(--rule-2)}
+
+/* ─── Resolución ───────────────────────────── */
+.fix-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.fix{
+  background:var(--surface);border:1px solid var(--rule);border-left:3px solid var(--green);
+  border-radius:9px;padding:16px 18px;box-shadow:var(--shadow);
+}
+.fix h4{
+  font-size:13.5px;font-weight:700;margin:0 0 7px;color:var(--ink-1);letter-spacing:-.01em;
+  display:flex;align-items:center;gap:9px;
+}
+.fix h4 .n{
+  font-family:var(--mono);font-size:10px;font-weight:700;color:var(--green);
+  background:var(--green-soft);border:1px solid var(--green-edge);border-radius:4px;
+  padding:2px 6px;flex-shrink:0;
+}
+.fix p{margin:0;font-size:13px;line-height:1.55;color:var(--ink-3)}
+.fix p .tcode{font-size:10.5px;padding:1px 5px;vertical-align:baseline}
+
+/* ─── Leyenda / pie ────────────────────────── */
+.legend{
+  display:flex;flex-wrap:wrap;gap:10px 26px;padding:18px 20px;margin-top:20px;
+  background:var(--surface-2);border:1px solid var(--rule);border-radius:10px;
+}
+.legend-item{display:flex;align-items:center;gap:9px;font-size:12.5px;color:var(--ink-3)}
+.legend-item .tcode{flex-shrink:0}
+.foot{
+  margin-top:60px;padding-top:22px;border-top:1px solid var(--rule);
+  display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;
+  font-family:var(--mono);font-size:11px;color:var(--ink-4);letter-spacing:.04em;
+}
+
+@media print{
+  body{background:#fff}
+  .masthead{background:#1C2B4A!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .sec{break-inside:avoid-page}
+  .step,.led-card,.fix{break-inside:avoid}
+  .wrap{max-width:100%;padding:0 12px 24px}
+}
+</style>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="mh-eyebrow">
+      <span>Omega</span><span class="dot"></span>
+      <span>Análisis de proceso SAP</span><span class="dot"></span>
+      <span>Stock &amp; MRP</span>
+    </div>
+    <h1>De reparación a fabricación:<br><em>cerrar el circuito de stock</em></h1>
+    <p class="mh-lead">
+      La sociedad se configuró para <strong>reparar</strong> —avisos y órdenes de reparación— pero hoy
+      <strong>fabrica</strong>. Al no existir notificación de producto terminado, el sistema solo
+      reconoce las unidades ligadas a un aviso: el resto de la producción existe en el almacén,
+      pero no en SAP. Este documento contrasta el flujo actual con el flujo propuesto y detalla
+      los problemas que arrastra el proceso vigente.
+    </p>
+    <div class="mh-facts">
+      <div class="mh-fact">
+        <span class="k">Lote de fabricación</span>
+        <span class="v">700<small>uds</small></span>
+      </div>
+      <div class="mh-fact">
+        <span class="k">Cubiertas por aviso</span>
+        <span class="v">50<small>uds</small></span>
+      </div>
+      <div class="mh-fact">
+        <span class="k">Sin reflejo en sistema</span>
+        <span class="v">650<small>uds</small></span>
+      </div>
+      <div class="mh-fact">
+        <span class="k">Trazabilidad del lote</span>
+        <span class="v">7<small>%</small></span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ══ FLUJO ACTUAL ══ -->
+  <section class="sec">
+    <div class="sec-head">
+      <span class="sec-num">A</span>
+      <h2>Flujo actual</h2>
+    </div>
+    <p class="sec-sub">
+      El aviso dispara una orden de reparación que solo cubre una fracción del lote fabricado.
+      Todo lo que se produce por encima de esa cantidad queda fuera del sistema.
+    </p>
+
+    <ol class="flow">
+      <li class="step">
+        <div class="step-rail"><span class="step-idx">01</span></div>
+        <div class="step-body">
+          <p class="step-txt">Llega una <strong>solicitud de aviso</strong> con una cantidad de <span class="qty">50 uds</span>.</p>
+          <div class="step-tags"><span class="tcode">ZOPOOL</span></div>
+        </div>
+        <div class="step-flag"></div>
+      </li>
+
+      <li class="step">
+        <div class="step-rail"><span class="step-idx">02</span></div>
+        <div class="step-body">
+          <p class="step-txt">Se genera una <strong>orden de reparación</strong> de <span class="qty">50 uds</span> asociada a la solicitud de aviso.</p>
+          <div class="step-tags"><span class="tcode">ZOPOOL</span></div>
+        </div>
+        <div class="step-flag"></div>
+      </li>
+
+      <li class="step">
+        <div class="step-rail"><span class="step-idx">03</span></div>
+        <div class="step-body">
+          <p class="step-txt">Por demanda habitual del componente se fabrican <span class="qty">700 uds</span>, muy por encima de la cantidad del aviso.</p>
+          <div class="step-tags"><span class="tag-manual">Sin documento en sistema</span></div>
+        </div>
+        <div class="step-flag">
+          <div class="flag">
+            <span class="flag-k">Descuadre de stock</span>
+            Al no haber notificación, se producen descuadres en el stock de materias primas y de producto terminado.
+          </div>
+        </div>
+      </li>
+
+      <li class="step">
+        <div class="step-rail"><span class="step-idx">04</span></div>
+        <div class="step-body">
+          <p class="step-txt">Fabricadas las 700 uds, se introducen <strong>a mano</strong> los componentes consumidos y los tiempos en la orden de reparación —pero solo los correspondientes a las <span class="qty">50 uds</span> del aviso.</p>
+          <div class="step-tags"><span class="tcode">IW42</span><span class="tag-manual">Introducción manual</span></div>
+        </div>
+        <div class="step-flag">
+          <div class="flag is-warn">
+            <span class="flag-k">Carga manual</span>
+            Componentes y tiempos se teclean en cada orden, sin lista de materiales ni hoja de ruta que los proponga.
+          </div>
+        </div>
+      </li>
+
+      <li class="step">
+        <div class="step-rail"><span class="step-idx">05</span></div>
+        <div class="step-body">
+          <p class="step-txt">Baja de materias primas de forma manual para los componentes asociados a la orden de reparación, es decir, para las <span class="qty">50 uds</span>.</p>
+          <div class="step-tags"><span class="tcode">MB1A</span><span class="tag-manual">Introducción manual</span></div>
+        </div>
+        <div class="step-flag"></div>
+      </li>
+
+      <li class="step">
+        <div class="step-rail"><span class="step-idx">06</span></div>
+        <div class="step-body">
+          <p class="step-txt">Se confirma la <strong>nota de cargo</strong> y se produce la salida de las <span class="qty">50 uds</span>.</p>
+          <div class="step-tags"><span class="tcode">DP90</span></div>
+        </div>
+        <div class="step-flag"></div>
+      </li>
+
+      <li class="step">
+        <div class="step-rail"><span class="step-idx">07</span></div>
+        <div class="step-body">
+          <p class="step-txt">Las <span class="qty">650 uds</span> producidas y no notificadas se quedan físicamente en el almacén, sin contrapartida documental.</p>
+        </div>
+        <div class="step-flag">
+          <div class="flag">
+            <span class="flag-k">Sin visibilidad</span>
+            Al no haber notificación de producto terminado, no sabemos cuánto hay en sistema.
+          </div>
+          <div class="flag">
+            <span class="flag-k">Materia prima fantasma</span>
+            Todo sigue quedando como stock de materias primas, pese a estar ya transformado.
+          </div>
+        </div>
+      </li>
+
+      <li class="step">
+        <div class="step-rail"><span class="step-idx">08</span></div>
+        <div class="step-body">
+          <p class="step-txt">A medida que llegan nuevas solicitudes de aviso se va dando de baja directamente el stock de <strong>materias primas</strong>. En ningún momento se da de alta el producto terminado.</p>
+          <div class="step-tags"><span class="tcode">MB1A</span><span class="tag-manual">Introducción manual</span></div>
+        </div>
+        <div class="step-flag">
+          <div class="flag">
+            <span class="flag-k">Desviación acumulativa</span>
+            Cada ciclo amplía la diferencia entre el almacén real y el saldo contable; nunca se corrige por sí sola.
+          </div>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <!-- ══ BALANCE ══ -->
+  <section class="sec">
+    <div class="sec-head">
+      <span class="sec-num">B</span>
+      <h2>Qué ve el sistema, qué hay en el almacén</h2>
+    </div>
+    <p class="sec-sub">
+      Fotografía tras un ciclo de <span class="qty">700 uds</span> fabricadas con un aviso de <span class="qty">50 uds</span>.
+      El almacén es idéntico en ambos casos; lo que cambia es la capacidad del sistema para reflejarlo.
+    </p>
+
+    <div class="ledger">
+      <div class="led-card is-bad">
+        <div class="led-head">
+          <h3>Flujo actual</h3>
+          <span class="led-verdict bad">Descuadrado</span>
+        </div>
+        <p class="led-note">El saldo de materias primas nunca se consume y el producto terminado nunca nace.</p>
+
+        <div class="led-row">
+          <div class="led-row-top">
+            <span class="led-label">Producto terminado</span>
+            <span class="led-delta bad">−650 uds no registradas</span>
+          </div>
+          <div class="bar-pair">
+            <div class="bar-line">
+              <span class="bar-key">Almacén</span>
+              <span class="bar-track"><span class="bar-fill" style="width:100%"></span></span>
+              <span class="bar-val">650<small> uds</small></span>
+            </div>
+            <div class="bar-line">
+              <span class="bar-key">Sistema</span>
+              <span class="bar-track"><span class="bar-fill" style="width:0"></span></span>
+              <span class="bar-val">0<small> uds</small></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="led-row">
+          <div class="led-row-top">
+            <span class="led-label">Materia prima</span>
+            <span class="led-delta bad">+650 uds inexistentes</span>
+          </div>
+          <div class="bar-pair">
+            <div class="bar-line">
+              <span class="bar-key">Almacén</span>
+              <span class="bar-track"><span class="bar-fill" style="width:0"></span></span>
+              <span class="bar-val">0<small> uds</small></span>
+            </div>
+            <div class="bar-line">
+              <span class="bar-key">Sistema</span>
+              <span class="bar-track"><span class="bar-fill ghost" style="width:100%"></span></span>
+              <span class="bar-val">650<small> uds</small></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="led-row">
+          <div class="led-row-top">
+            <span class="led-label">Base para planificar (MRP)</span>
+            <span class="led-delta bad">No utilizable</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="led-card is-good">
+        <div class="led-head">
+          <h3>Flujo propuesto</h3>
+          <span class="led-verdict good">Cuadrado</span>
+        </div>
+        <p class="led-note">La materia prima se descarga en su totalidad y el producto terminado entra en stock.</p>
+
+        <div class="led-row">
+          <div class="led-row-top">
+            <span class="led-label">Producto terminado</span>
+            <span class="led-delta good">Sin diferencia</span>
+          </div>
+          <div class="bar-pair">
+            <div class="bar-line">
+              <span class="bar-key">Almacén</span>
+              <span class="bar-track"><span class="bar-fill solid-green" style="width:100%"></span></span>
+              <span class="bar-val">650<small> uds</small></span>
+            </div>
+            <div class="bar-line">
+              <span class="bar-key">Sistema</span>
+              <span class="bar-track"><span class="bar-fill solid-green" style="width:100%"></span></span>
+              <span class="bar-val">650<small> uds</small></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="led-row">
+          <div class="led-row-top">
+            <span class="led-label">Materia prima</span>
+            <span class="led-delta good">Sin diferencia</span>
+          </div>
+          <div class="bar-pair">
+            <div class="bar-line">
+              <span class="bar-key">Almacén</span>
+              <span class="bar-track"><span class="bar-fill" style="width:0"></span></span>
+              <span class="bar-val">0<small> uds</small></span>
+            </div>
+            <div class="bar-line">
+              <span class="bar-key">Sistema</span>
+              <span class="bar-track"><span class="bar-fill" style="width:0"></span></span>
+              <span class="bar-val">0<small> uds</small></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="led-row">
+          <div class="led-row-top">
+            <span class="led-label">Base para planificar (MRP)</span>
+            <span class="led-delta good">Stock real consultable</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ DIAGNÓSTICO ══ -->
+  <section class="sec">
+    <div class="sec-head">
+      <span class="sec-num">C</span>
+      <h2>Problemas del proceso vigente</h2>
+    </div>
+    <p class="sec-sub">
+      Nueve consecuencias que se derivan de un único origen: el sistema fue diseñado para reparar
+      unidades una a una y hoy se usa para fabricar por lotes.
+    </p>
+
+    <div class="tbl-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th><th>Problema</th><th>Origen</th><th>Consecuencia</th><th>Severidad</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="c-id">01</td>
+            <td class="c-what">El producto terminado nunca se notifica</td>
+            <td class="c-step">Pasos 03 · 07</td>
+            <td>De cada lote de 700 uds, el sistema solo reconoce las 50 ligadas al aviso. Las 650 restantes no existen para SAP.</td>
+            <td><span class="sev critico">Crítico</span></td>
+          </tr>
+          <tr>
+            <td class="c-id">02</td>
+            <td class="c-what">La materia prima consumida no se descarga</td>
+            <td class="c-step">Pasos 05 · 08</td>
+            <td>El saldo de materias primas mantiene material ya transformado. Contablemente hay existencias que físicamente no están.</td>
+            <td><span class="sev critico">Crítico</span></td>
+          </tr>
+          <tr>
+            <td class="c-id">03</td>
+            <td class="c-what">La desviación se acumula ciclo a ciclo</td>
+            <td class="c-step">Paso 08</td>
+            <td>La diferencia no se compensa: crece con cada lote. Los recuentos de inventario nunca cuadran y exigen regularizaciones periódicas.</td>
+            <td><span class="sev critico">Crítico</span></td>
+          </tr>
+          <tr>
+            <td class="c-id">04</td>
+            <td class="c-what">No hay base de datos maestros de fabricación</td>
+            <td class="c-step">Transversal</td>
+            <td>Sin lista de materiales ni hoja de ruta, el sistema no puede proponer qué componentes ni cuántos lleva cada unidad.</td>
+            <td><span class="sev alto">Alto</span></td>
+          </tr>
+          <tr>
+            <td class="c-id">05</td>
+            <td class="c-what">Componentes y tiempos se teclean a mano</td>
+            <td class="c-step">Paso 04</td>
+            <td>Trabajo repetitivo en cada orden, con riesgo de error de cantidad y resultado no reproducible entre operarios.</td>
+            <td><span class="sev alto">Alto</span></td>
+          </tr>
+          <tr>
+            <td class="c-id">06</td>
+            <td class="c-what">El coste unitario no es representativo</td>
+            <td class="c-step">Pasos 04 · 06</td>
+            <td>Los tiempos se imputan solo sobre 50 uds de un lote de 700. La nota de cargo se calcula sobre una base de coste distorsionada.</td>
+            <td><span class="sev alto">Alto</span></td>
+          </tr>
+          <tr>
+            <td class="c-id">07</td>
+            <td class="c-what">No existe base fiable para un MRP</td>
+            <td class="c-step">Transversal</td>
+            <td>La planificación de necesidades parte del stock y de la demanda. Si ambos son ficticios, cualquier propuesta del MRP lo será también.</td>
+            <td><span class="sev critico">Crítico</span></td>
+          </tr>
+          <tr>
+            <td class="c-id">08</td>
+            <td class="c-what">La disponibilidad no se puede consultar</td>
+            <td class="c-step">Paso 07</td>
+            <td>Para saber cuántas unidades hay disponibles hay que preguntar a planta. Comercial y planificación trabajan a ciegas.</td>
+            <td><span class="sev alto">Alto</span></td>
+          </tr>
+          <tr>
+            <td class="c-id">09</td>
+            <td class="c-what">El proceso depende de conocimiento no documentado</td>
+            <td class="c-step">Transversal</td>
+            <td>El stock real solo lo conoce quien está en planta. Ausencias y relevos se convierten en riesgo operativo.</td>
+            <td><span class="sev medio">Medio</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ══ FLUJO NUEVO ══ -->
+  <section class="sec">
+    <div class="sec-head">
+      <span class="sec-num">D</span>
+      <h2>Flujo propuesto</h2>
+    </div>
+    <p class="sec-sub">
+      Se mantiene la mecánica de avisos y órdenes de reparación y no se introducen pedidos de venta.
+      Los pasos marcados en violeta son las incorporaciones respecto al flujo actual.
+    </p>
+
+    <ol class="flow">
+      <li class="step is-new">
+        <div class="step-rail"><span class="step-idx">01</span></div>
+        <div class="step-body">
+          <p class="step-txt">Se generan las <strong>listas de materiales</strong> de los productos fabricados.</p>
+          <div class="step-tags"><span class="tcode">CS01</span><span class="tag-new">Nuevo</span></div>
+        </div>
+        <div class="step-flag">
+          <div class="flag is-good">
+            <span class="flag-k">Resuelve</span>
+            El sistema pasa a conocer la composición de cada unidad: ya no hay que teclear componentes.
+          </div>
+        </div>
+      </li>
+
+      <li class="step is-new">
+        <div class="step-rail"><span class="step-idx">02</span></div>
+        <div class="step-body">
+          <p class="step-txt">Se crean las <strong>hojas de ruta</strong> con las operaciones y tiempos de fabricación.</p>
+          <div class="step-tags"><span class="tcode">CA01</span><span class="tag-new">Nuevo</span></div>
+        </div>
+        <div class="step-flag">
+          <div class="flag is-good">
+            <span class="flag-k">Resuelve</span>
+            Los tiempos dejan de estimarse a mano y quedan disponibles para costes y capacidad.
+          </div>
+        </div>
+      </li>
+
+      <li class="step">
+        <div class="step-rail"><span class="step-idx">03</span></div>
+        <div class="step-body">
+          <p class="step-txt">Llega una <strong>solicitud de aviso</strong> con una cantidad de <span class="qty">50 uds</span>.</p>
+          <div class="step-tags"><span class="tcode">ZOPOOL</span></div>
+        </div>
+        <div class="step-flag"></div>
+      </li>
+
+      <li class="step">
+        <div class="step-rail"><span class="step-idx">04</span></div>
+        <div class="step-body">
+          <p class="step-txt">Se genera la <strong>orden de reparación</strong> de <span class="qty">50 uds</span> asociada al aviso.</p>
+          <div class="step-tags"><span class="tcode">ZOPOOL</span></div>
+        </div>
+        <div class="step-flag"></div>
+      </li>
+
+      <li class="step">
+        <div class="step-rail"><span class="step-idx">05</span></div>
+        <div class="step-body">
+          <p class="step-txt">Por demanda habitual del componente se fabrican <span class="qty">700 uds</span>.</p>
+        </div>
+        <div class="step-flag"></div>
+      </li>
+
+      <li class="step is-new">
+        <div class="step-rail"><span class="step-idx">06</span></div>
+        <div class="step-body">
+          <p class="step-txt">En la orden de reparación, la <strong>lista de materiales y la hoja de ruta</strong> proponen automáticamente los componentes y tiempos de las <span class="qty">50 uds</span>.</p>
+          <div class="step-tags"><span class="tcode">IW42</span><span class="tag-auto">Propuesta automática</span><span class="tag-new">Nuevo</span></div>
+        </div>
+        <div class="step-flag">
+          <div class="flag is-good">
+            <span class="flag-k">Resuelve</span>
+            Sustituye la introducción manual del paso 04 del flujo actual.
+          </div>
+        </div>
+      </li>
+
+      <li class="step is-new">
+        <div class="step-rail"><span class="step-idx">07</span></div>
+        <div class="step-body">
+          <p class="step-txt">Las otras <span class="qty">650 uds</span> se dan de <strong>alta en stock</strong> contra una orden CO, a coste 0.</p>
+          <div class="step-tags"><span class="tcode">MB1C</span><span class="tag-new">Nuevo</span></div>
+        </div>
+        <div class="step-flag">
+          <div class="flag is-good">
+            <span class="flag-k">Resuelve</span>
+            Es el paso que hoy no existe: el producto terminado entra en el sistema y pasa a ser consultable.
+          </div>
+        </div>
+      </li>
+
+      <li class="step">
+        <div class="step-rail"><span class="step-idx">08</span></div>
+        <div class="step-body">
+          <p class="step-txt">Baja de materias primas de forma manual para los componentes asociados a la <strong>orden de reparación</strong>, es decir, las <span class="qty">50 uds</span>.</p>
+          <div class="step-tags"><span class="tcode">MB1A</span><span class="tag-manual">Introducción manual</span></div>
+        </div>
+        <div class="step-flag"></div>
+      </li>
+
+      <li class="step is-new">
+        <div class="step-rail"><span class="step-idx">09</span></div>
+        <div class="step-body">
+          <p class="step-txt">Baja de materias primas de forma manual para los componentes asociados a la <strong>orden CO</strong>, es decir, las <span class="qty">650 uds</span>, a coste 0.</p>
+          <div class="step-tags"><span class="tcode">MB1A</span><span class="tag-manual">Introducción manual</span><span class="tag-new">Nuevo</span></div>
+        </div>
+        <div class="step-flag">
+          <div class="flag is-good">
+            <span class="flag-k">Resuelve</span>
+            La materia prima del lote completo sale del almacén; deja de quedar el remanente fantasma.
+          </div>
+        </div>
+      </li>
+
+      <li class="step">
+        <div class="step-rail"><span class="step-idx">10</span></div>
+        <div class="step-body">
+          <p class="step-txt">Se confirma la <strong>nota de cargo</strong> y se produce la salida de las <span class="qty">50 uds</span>. El resto permanece en stock de producto terminado.</p>
+          <div class="step-tags"><span class="tcode">DP90</span></div>
+        </div>
+        <div class="step-flag"></div>
+      </li>
+
+      <li class="step">
+        <div class="step-rail"><span class="step-idx">11</span></div>
+        <div class="step-body">
+          <p class="step-txt">Llega una <strong>nueva solicitud de aviso</strong> de <span class="qty">75 uds</span>.</p>
+          <div class="step-tags"><span class="tcode">ZOPOOL</span></div>
+        </div>
+        <div class="step-flag"></div>
+      </li>
+
+      <li class="step is-new">
+        <div class="step-rail"><span class="step-idx">12</span></div>
+        <div class="step-body">
+          <p class="step-txt">Se da de baja directamente el <strong>producto terminado</strong> —ya notificado en stock— contra la orden de reparación. Quedan <span class="qty">575 uds</span> en stock.</p>
+          <div class="step-tags"><span class="tcode">MB1A</span><span class="tag-new">Nuevo</span></div>
+        </div>
+        <div class="step-flag">
+          <div class="flag is-good">
+            <span class="flag-k">Resuelve</span>
+            El aviso consume producto terminado real en vez de materia prima. El stock se descuenta y refleja la existencia verdadera.
+          </div>
+        </div>
+      </li>
+    </ol>
+
+    <div class="legend">
+      <div class="legend-item"><span class="tag-new">Nuevo</span> Paso que no existe en el flujo actual</div>
+      <div class="legend-item"><span class="tag-manual">Introducción manual</span> Requiere teclear datos</div>
+      <div class="legend-item"><span class="tag-auto">Propuesta automática</span> El sistema aporta los datos</div>
+    </div>
+  </section>
+
+  <!-- ══ CORRESPONDENCIA ══ -->
+  <section class="sec">
+    <div class="sec-head">
+      <span class="sec-num">E</span>
+      <h2>Cómo responde el flujo propuesto</h2>
+    </div>
+    <p class="sec-sub">
+      Correspondencia entre los problemas del proceso vigente y los pasos que los abordan.
+    </p>
+
+    <div class="fix-grid">
+      <div class="fix">
+        <h4><span class="n">01</span> El producto terminado entra en sistema</h4>
+        <p>El alta contra orden CO con <span class="tcode">MB1C</span> registra las 650 uds que hoy quedan invisibles. La disponibilidad pasa a consultarse en SAP, no en planta.</p>
+      </div>
+      <div class="fix">
+        <h4><span class="n">02</span> La materia prima se descarga entera</h4>
+        <p>La baja adicional con <span class="tcode">MB1A</span> contra la orden CO retira el material del lote completo. Desaparece el saldo de materia prima ya transformada.</p>
+      </div>
+      <div class="fix">
+        <h4><span class="n">03</span> La desviación deja de acumularse</h4>
+        <p>Cada lote cierra su propio circuito de entrada y salida, de modo que la diferencia no se traslada al ciclo siguiente.</p>
+      </div>
+      <div class="fix">
+        <h4><span class="n">04</span> Datos maestros de fabricación</h4>
+        <p>Listas de materiales con <span class="tcode">CS01</span> y hojas de ruta con <span class="tcode">CA01</span> dan al sistema la composición y las operaciones de cada producto.</p>
+      </div>
+      <div class="fix">
+        <h4><span class="n">05</span> Menos tecleo en la orden</h4>
+        <p>En <span class="tcode">IW42</span>, componentes y tiempos de las unidades del aviso se proponen desde los datos maestros en lugar de introducirse a mano.</p>
+      </div>
+      <div class="fix">
+        <h4><span class="n">06</span> Consumo contra existencias reales</h4>
+        <p>Los avisos posteriores se sirven desde stock de producto terminado con <span class="tcode">MB1A</span>, reflejando lo que realmente sale del almacén.</p>
+      </div>
+      <div class="fix">
+        <h4><span class="n">07</span> Punto de partida para el MRP</h4>
+        <p>Con stock de producto terminado fiable y materia prima consumida, la planificación de necesidades dispone por primera vez de cifras reales sobre las que trabajar.</p>
+      </div>
+      <div class="fix">
+        <h4><span class="n">08</span> Sin pedidos de venta</h4>
+        <p>Se conservan avisos, órdenes de reparación y nota de cargo <span class="tcode">DP90</span>. El cambio se limita a datos maestros y a dos movimientos de mercancías adicionales.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="foot">
+    <span>Omega · Análisis de flujo de stock</span>
+    <span>Flujo actual vs. flujo propuesto</span>
+  </div>
+</main>
+
+</body>
+</html>
