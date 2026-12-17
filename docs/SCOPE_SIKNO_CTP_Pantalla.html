@@ -1,0 +1,493 @@
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>CTP Comercial</title>
+<meta name="claude:search" content="Pantalla de consulta CTP (Capable To Promise) del sistema SCOPE de SIKNO, una aplicación de planificación de producción para fabricación de joyería. Comercial introduce una referencia, una cantidad y la fecha que pide el cliente, y la pantalla propone dos fechas de entrega alternativas: una natural, sin alterar prioridades, y otra forzada, que compite con la cartera y muestra qué pedidos se retrasarían. Incluye el recorrido por secciones, el reparto del plazo entre proceso, cola y subcontrata, y una pestaña de consulta masiva. Diseño azul marino y dorado sobre fondo hueso, en español.">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: cascarón de aplicación (barra lateral fija + columna de trabajo), sistema visual heredado del mockup SCOPE */
+:root{
+  --navy:#1A2B4A; --navy-dk:#111D33; --navy-md:#243559;
+  --gold:#C8A165; --gold-lt:#E8D5B0; --gold-pale:#F6EFE2;
+  --bg:#F5F4F1; --srf:#FFF; --srf2:#FAFAF8;
+  --bdr:#E4E1D9; --bdr2:#D0CCBF;
+  --tx:#1A1A2E; --tx2:#5A5F72; --tx3:#9097A8;
+  --ok:#1F6B42; --ok-bg:#E8F5EE; --ok-bd:#B5D5C5;
+  --wa:#B06A10; --wa-bg:#FEF3E2; --wa-bd:#EFD9AE;
+  --ng:#A0282A; --ng-bg:#FBEAEA; --ng-bd:#EEC6C6;
+  --or:#C05010; --or-bg:#FDEEE6;
+  --in:#1C5EA0; --in-bg:#EBF1FA;
+  --sw:226px; --hh:50px; --rl:14px;
+  --sh:0 1px 3px rgba(26,43,74,.08),0 4px 16px rgba(26,43,74,.04);
+  --ff:'Outfit',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  --fd:'Cormorant Garamond',Georgia,'Times New Roman',serif;
+  color-scheme:light;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{height:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:var(--ff);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+
+.app{display:grid;grid-template-columns:var(--sw) minmax(0,1fr);min-height:100%}
+
+/* ── SIDEBAR ── */
+.sb{background:var(--navy-dk);position:sticky;top:0;height:100dvh;display:flex;flex-direction:column;overflow:hidden;border-right:1px solid rgba(255,255,255,.06)}
+.sb-logo{height:var(--hh);display:flex;align-items:center;gap:9px;padding:0 16px;border-bottom:1px solid rgba(255,255,255,.07);flex-shrink:0}
+.lm{width:26px;height:26px;border-radius:6px;background:linear-gradient(135deg,var(--gold),#E8C880);display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-weight:600;font-size:15px;color:var(--navy-dk);flex-shrink:0}
+.lt1{font-family:var(--fd);font-size:17px;font-weight:600;color:#FFF;letter-spacing:.02em;line-height:1.1}
+.lt2{font-size:8.5px;font-weight:500;letter-spacing:.15em;color:var(--gold);text-transform:uppercase;margin-top:1px}
+.sb-nav{flex:1;overflow-y:auto;padding:8px 0}
+.nsl{font-size:9px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:rgba(200,161,101,.6);padding:9px 16px 2px;display:block}
+.ni{display:flex;align-items:center;gap:8px;padding:6px 16px;color:rgba(255,255,255,.52);font-size:12.5px;border-left:2px solid transparent;cursor:default}
+.ni.on{background:rgba(200,161,101,.1);color:#FFF;border-left-color:var(--gold);font-weight:500}
+.ni .dot{width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.55;flex-shrink:0}
+.sb-ft{padding:11px 16px;border-top:1px solid rgba(255,255,255,.07);display:flex;align-items:center;gap:8px;flex-shrink:0}
+.av{width:28px;height:28px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:var(--navy-dk);flex-shrink:0}
+
+/* ── MAIN ── */
+.mn{display:flex;flex-direction:column;min-width:0}
+.tb{height:var(--hh);background:var(--srf);border-bottom:1px solid var(--bdr);display:flex;align-items:center;gap:10px;padding-inline:max(18px,env(safe-area-inset-left,0px)) max(18px,env(safe-area-inset-right,0px));position:sticky;top:0;z-index:5}
+.bc{display:flex;align-items:center;gap:5px;font-size:12.5px;min-width:0}
+.bc-r{color:var(--tx3)}.bc-s{color:var(--bdr2)}.bc-c{font-weight:500}
+.ib{background:var(--navy);color:rgba(255,255,255,.62);font-size:11px;padding-block:6px;padding-inline:max(18px,env(safe-area-inset-left,0px)) max(18px,env(safe-area-inset-right,0px));display:flex;gap:16px;flex-wrap:wrap}
+.ib b{color:var(--gold);font-weight:600}
+.ct{padding-block:18px 40px;padding-inline:max(18px,env(safe-area-inset-left,0px)) max(18px,env(safe-area-inset-right,0px))}
+
+.pt{font-family:var(--fd);font-size:24px;font-weight:600;margin:0}
+.ps{font-size:11.5px;color:var(--tx3);margin:1px 0 0}
+
+/* ── TABS ── */
+.tab-bar{display:flex;gap:2px;border-bottom:1px solid var(--bdr);margin:14px 0 18px}
+.tab{padding:8px 15px;font-size:12.5px;font-weight:500;color:var(--tx2);cursor:pointer;border-bottom:2px solid transparent;background:none;border-top:0;border-left:0;border-right:0;font-family:inherit}
+.tab:hover{color:var(--navy)}
+.tab.on{color:var(--navy);border-bottom-color:var(--gold);font-weight:600}
+.tab:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+
+/* ── CARDS ── */
+.cd{background:var(--srf);border:1px solid var(--bdr);border-radius:var(--rl);box-shadow:var(--sh)}
+.cd-hd{padding:13px 16px 0;display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.cd-ti{font-size:12.5px;font-weight:600}
+.cd-su{font-size:10.5px;color:var(--tx3);margin-top:1px}
+.cd-bd{padding:12px 16px 16px}
+.sec-lbl{font-size:9.5px;font-weight:700;color:var(--tx3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:8px}
+
+/* ── FORM ── */
+.fl{margin-bottom:11px}
+.flbl{display:block;font-size:10px;font-weight:700;color:var(--tx3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+.finp{width:100%;height:34px;padding:0 10px;border:1px solid var(--bdr2);border-radius:7px;font-size:13px;font-family:inherit;color:var(--tx);background:var(--srf)}
+.finp:focus-visible{outline:2px solid var(--gold);outline-offset:-1px;border-color:var(--gold)}
+.fl2{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:11px}
+.btn{height:34px;padding:0 15px;border-radius:7px;border:1px solid var(--bdr2);background:var(--srf);color:var(--tx2);font-size:12.5px;font-weight:500;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn:hover{border-color:var(--navy);color:var(--navy)}
+.btn.p{background:var(--navy);color:#fff;border-color:var(--navy)}
+.btn.p:hover{background:var(--navy-md)}
+.btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.btn.w{width:100%;height:38px;font-size:13px}
+
+/* ── BADGES ── */
+.bx{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:20px;font-size:10.5px;font-weight:600;white-space:nowrap;border:1px solid transparent}
+.bx.g{background:var(--ok-bg);color:var(--ok);border-color:var(--ok-bd)}
+.bx.w{background:var(--wa-bg);color:var(--wa);border-color:var(--wa-bd)}
+.bx.r{background:var(--ng-bg);color:var(--ng);border-color:var(--ng-bd)}
+.bx.b{background:var(--in-bg);color:var(--in);border-color:#BDD4F0}
+.bx.gd{background:var(--gold-pale);color:#8A6A30;border-color:var(--gold-lt)}
+.bx.gr{background:#F0EFEB;color:var(--tx2);border-color:var(--bdr)}
+
+/* ── ESCENARIOS ── */
+.esc-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.esc{background:var(--srf);border:1px solid var(--bdr);border-radius:var(--rl);box-shadow:var(--sh);padding:0;overflow:hidden;cursor:pointer;text-align:left;font-family:inherit;display:flex;flex-direction:column;transition:border-color .15s,box-shadow .15s}
+.esc:hover{border-color:var(--bdr2)}
+.esc:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.esc.on{border-color:var(--navy);box-shadow:0 0 0 1px var(--navy),var(--sh)}
+.esc-hd{padding:11px 15px;border-bottom:1px solid var(--bdr);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.esc-nm{font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--navy)}
+.esc-pick{font-size:9.5px;font-weight:700;color:var(--gold);text-transform:uppercase;letter-spacing:.06em;opacity:0}
+.esc.on .esc-pick{opacity:1}
+.esc-bd{padding:14px 15px;flex:1;display:flex;flex-direction:column;gap:9px}
+.esc-sub{font-size:11px;color:var(--tx3);line-height:1.45;margin:0}
+.esc-date{font-family:var(--fd);font-size:27px;font-weight:600;color:var(--navy);line-height:1.1;font-variant-numeric:tabular-nums}
+.esc-margin{font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+.esc-ft{border-top:1px dashed var(--bdr);padding-top:9px;margin-top:auto;display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--tx2)}
+
+/* ── BARRA DE REPARTO DE PLAZO ── */
+.split{display:flex;height:11px;border-radius:6px;overflow:hidden;background:var(--bdr)}
+.split i{display:block;height:100%}
+.sp-proc{background:var(--navy)}
+.sp-cola{background:var(--gold)}
+.sp-sub{background:#7FA3C9}
+.split-leg{display:flex;gap:14px;flex-wrap:wrap;margin-top:9px;font-size:11px;color:var(--tx2)}
+.split-leg span{display:inline-flex;align-items:center;gap:5px}
+.sw{width:9px;height:9px;border-radius:2px;display:inline-block;flex-shrink:0}
+.split-leg b{font-variant-numeric:tabular-nums;color:var(--tx)}
+
+/* ── TABLAS ── */
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:12.5px;min-width:560px}
+th{background:var(--srf2);text-align:left;padding:8px 12px;font-size:10px;font-weight:700;color:var(--tx3);text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid var(--bdr);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--bdr);vertical-align:middle}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover{background:var(--srf2)}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;background:var(--srf2);padding:1px 5px;border-radius:4px;border:1px solid var(--bdr)}
+.num{font-variant-numeric:tabular-nums}
+
+/* ── AVISOS ── */
+.note{display:flex;gap:10px;padding:11px 14px;border-radius:9px;font-size:12.5px;line-height:1.5;align-items:flex-start}
+.note.w{background:var(--wa-bg);border:1px solid var(--wa-bd);color:#7A4A0A}
+.note.b{background:var(--in-bg);border:1px solid #BDD4F0;color:#164D85}
+.note.r{background:var(--ng-bg);border:1px solid var(--ng-bd);color:#7E1F21}
+.note strong{font-weight:700}
+.note .ico{font-size:14px;line-height:1.2;flex-shrink:0}
+
+.stack{display:flex;flex-direction:column;gap:14px}
+.seal{font-size:10.5px;color:var(--tx3);display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.seal code{background:none;border:0;padding:0;color:var(--tx2)}
+
+@media (max-width:980px){
+  .app{grid-template-columns:1fr}
+  .sb{position:static;height:auto;flex-direction:row;align-items:center;justify-content:space-between}
+  .sb-nav,.sb-ft{display:none}
+  .sb-logo{border-bottom:0}
+  .esc-grid{grid-template-columns:1fr}
+}
+@media (max-width:560px){
+  .fl2{grid-template-columns:1fr}
+  .pt{font-size:21px}
+  .esc-date{font-size:24px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="app">
+  <nav class="sb">
+    <div class="sb-logo">
+      <div class="lm">S</div>
+      <div><div class="lt1">SIKNO</div><div class="lt2">SCOPE · Planning</div></div>
+    </div>
+    <div class="sb-nav">
+      <span class="nsl">Principal</span>
+      <div class="ni"><span class="dot"></span>Dashboard</div>
+      <span class="nsl">Maestros</span>
+      <div class="ni"><span class="dot"></span>Maestro Secciones</div>
+      <div class="ni"><span class="dot"></span>Calendario Secciones</div>
+      <div class="ni"><span class="dot"></span>Rutas de Artículo</div>
+      <div class="ni"><span class="dot"></span>Buffer Subcontratas</div>
+      <div class="ni"><span class="dot"></span>Gestión Prioridades</div>
+      <span class="nsl">Producción</span>
+      <div class="ni"><span class="dot"></span>Carga Secciones</div>
+      <div class="ni"><span class="dot"></span>Plan Operaciones</div>
+      <span class="nsl">Reporting</span>
+      <div class="ni"><span class="dot"></span>Atraso Pedidos</div>
+      <div class="ni"><span class="dot"></span>Gestión Alertas</div>
+      <span class="nsl">CTP Comercial</span>
+      <div class="ni on"><span class="dot"></span>Consulta CTP</div>
+    </div>
+    <div class="sb-ft">
+      <div class="av">JM</div>
+      <div><div style="font-size:12px;font-weight:500;color:rgba(255,255,255,.8)">Joaquín M.</div><div style="font-size:10px;color:rgba(255,255,255,.35)">Dir. Planning · GICL</div></div>
+    </div>
+  </nav>
+
+  <div class="mn">
+    <div class="tb">
+      <div class="bc"><span class="bc-r">SCOPE</span><span class="bc-s">›</span><span class="bc-c">CTP Comercial</span></div>
+    </div>
+    <div class="ib">
+      <span>Cartera base: <b>SCOPE_20250411_0914</b></span>
+      <span>Calculado sobre la situación a <b>11/04 · 09:14</b></span>
+      <span>Incluye <b>42 órdenes previsionales</b> de pedidos sin OF lanzada</span>
+    </div>
+
+    <div class="ct">
+      <div>
+        <h1 class="pt">Consulta CTP</h1>
+        <p class="ps">Capable To Promise · Fecha de entrega alcanzable sobre la cartera actual</p>
+      </div>
+
+      <div class="tab-bar" role="tablist">
+        <button class="tab on" role="tab" aria-selected="true" aria-controls="p-ind" id="t-ind">Consulta individual</button>
+        <button class="tab" role="tab" aria-selected="false" aria-controls="p-mas" id="t-mas">Consulta masiva</button>
+      </div>
+
+      <!-- ══════ INDIVIDUAL ══════ -->
+      <div id="p-ind" role="tabpanel" aria-labelledby="t-ind">
+        <div class="stack">
+
+          <!-- Parámetros -->
+          <div class="cd">
+            <div class="cd-hd"><div><div class="cd-ti">Parámetros de consulta</div><div class="cd-su">La consulta no crea nada en el sistema</div></div></div>
+            <div class="cd-bd">
+              <div style="display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) auto;gap:11px;align-items:end">
+                <div class="fl" style="margin:0">
+                  <label class="flbl" for="f-ref">Referencia / Artículo</label>
+                  <input class="finp" id="f-ref" value="ORO-0441 — Anillo Oro 18k Brillante" list="dl-ref">
+                  <datalist id="dl-ref">
+                    <option value="ORO-0441 — Anillo Oro 18k Brillante"></option>
+                    <option value="PLA-1120 — Pendiente Plata 925 Turquesa"></option>
+                    <option value="BIS-0882 — Collar Bisutería Dorado"></option>
+                  </datalist>
+                </div>
+                <div class="fl" style="margin:0">
+                  <label class="flbl" for="f-qty">Cantidad (ud)</label>
+                  <input class="finp num" id="f-qty" type="number" value="5000" min="1">
+                </div>
+                <div class="fl" style="margin:0">
+                  <label class="flbl" for="f-req">Fecha requerida cliente</label>
+                  <input class="finp" id="f-req" type="date" value="2025-04-20">
+                </div>
+                <button class="btn p" id="b-calc" style="height:34px">Calcular ↗</button>
+              </div>
+              <div style="display:flex;align-items:center;gap:11px;margin-top:13px;padding:9px 12px;background:var(--srf2);border:1px solid var(--bdr);border-radius:8px">
+                <div style="width:42px;height:42px;border-radius:8px;background:var(--gold-pale);border:1px solid var(--gold-lt);display:flex;align-items:center;justify-content:center;font-size:21px;flex-shrink:0" aria-hidden="true">💍</div>
+                <div style="min-width:0">
+                  <div class="sec-lbl" style="margin:0 0 1px">Familia detectada</div>
+                  <div style="font-family:var(--fd);font-size:17px;font-weight:600;color:var(--navy)">Oro</div>
+                </div>
+                <div style="margin-left:auto;text-align:right;font-size:11.5px;color:var(--tx2)">
+                  Ruta <code>RT-ORO-18K</code> · 6 operaciones · 1 subcontrata
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dos escenarios -->
+          <div>
+            <div class="sec-lbl">Dos fechas posibles · elige una para ver el detalle</div>
+            <div class="esc-grid">
+              <button class="esc" id="e-nat" aria-pressed="false">
+                <div class="esc-hd"><span class="esc-nm">Fecha natural</span><span class="esc-pick">Seleccionada</span></div>
+                <div class="esc-bd">
+                  <p class="esc-sub">El pedido toma su turno. No se altera ninguna prioridad de la cartera.</p>
+                  <div class="esc-date">24 abr 2025</div>
+                  <div><span class="bx r">Inviable</span> <span class="esc-margin" style="color:var(--ng)">−4 días</span></div>
+                  <div class="esc-ft"><span class="bx g">0 pedidos afectados</span><span>Nadie se mueve</span></div>
+                </div>
+              </button>
+              <button class="esc on" id="e-for" aria-pressed="true">
+                <div class="esc-hd"><span class="esc-nm">Fecha forzada</span><span class="esc-pick">Seleccionada</span></div>
+                <div class="esc-bd">
+                  <p class="esc-sub">El pedido entra con la fecha que pide el cliente y compite con el resto.</p>
+                  <div class="esc-date">18 abr 2025</div>
+                  <div><span class="bx w">Ajustado</span> <span class="esc-margin" style="color:var(--wa)">+2 días</span></div>
+                  <div class="esc-ft"><span class="bx r">3 pedidos se retrasan</span><span>1 pasaría a incumplir</span></div>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Escala -->
+          <div class="note b">
+            <span class="ico" aria-hidden="true">ℹ</span>
+            <div><strong>Escala de cumplimiento.</strong> Inviable = margen negativo (nivel S1). Ajustado = hasta 48 h de margen (S2–S3). En plazo = más de 48 h (S4–S5). Son los mismos umbrales que usa el resto de SCOPE, así que el color que ves aquí es el que verá planificación cuando el pedido entre en cartera.</div>
+          </div>
+
+          <!-- Reparto del plazo -->
+          <div class="cd">
+            <div class="cd-hd"><div><div class="cd-ti">Dónde se va el plazo</div><div class="cd-su" id="split-sub">Escenario forzado · 3,3 días desde la liberación del material</div></div></div>
+            <div class="cd-bd">
+              <div class="split" id="split-bar" role="img" aria-label="Reparto del plazo entre proceso, cola y subcontrata">
+                <i class="sp-proc" style="width:48%"></i><i class="sp-cola" style="width:22%"></i><i class="sp-sub" style="width:30%"></i>
+              </div>
+              <div class="split-leg" id="split-leg">
+                <span><i class="sw sp-proc"></i>Proceso efectivo <b>1,6 d</b></span>
+                <span><i class="sw sp-cola"></i>Espera en cola <b>0,7 d</b></span>
+                <span><i class="sw sp-sub"></i>Subcontrata y transporte <b>1,0 d</b></span>
+              </div>
+              <div class="note w" style="margin-top:12px" id="split-note">
+                <span class="ico" aria-hidden="true">⚠</span>
+                <div>Forzar la fecha no acelera el trabajo: elimina <strong>5,7 días de espera en cola</strong>. El proceso efectivo y el plazo de subcontrata son los mismos en los dos escenarios.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recorrido -->
+          <div class="cd">
+            <div class="cd-hd"><div><div class="cd-ti">Recorrido por secciones</div><div class="cd-su" id="ruta-sub">Escenario forzado · estado de saturación el día en que cae cada operación</div></div></div>
+            <div class="tw"><table>
+              <thead><tr><th>Operación</th><th>Sección</th><th>Inicio</th><th>Fin</th><th>Horas</th><th>Estado sección</th></tr></thead>
+              <tbody id="tb-ruta"></tbody>
+            </table></div>
+          </div>
+
+          <!-- Pedidos comprometidos -->
+          <div class="cd" id="card-comp">
+            <div class="cd-hd"><div><div class="cd-ti">Pedidos que se verían comprometidos</div><div class="cd-su">Solo si este pedido entra en cartera con la fecha forzada</div></div></div>
+            <div class="cd-bd" style="padding-bottom:0">
+              <div class="note r"><span class="ico" aria-hidden="true">⚠</span><div><strong>PED-588 pasaría a incumplir.</strong> Hoy llega el 17/04 con un día de margen; forzando este pedido se iría al 19/04, un día después de su compromiso.</div></div>
+            </div>
+            <div class="tw"><table>
+              <thead><tr><th>Pedido</th><th>Cliente</th><th>Referencia</th><th>Fin actual</th><th>Fin forzado</th><th>Δ</th><th>Nivel</th></tr></thead>
+              <tbody>
+                <tr><td><code>PED-588</code></td><td>Moda Silver SC</td><td>PLA-1120</td><td class="num">17/04</td><td class="num">19/04</td><td class="num" style="color:var(--ng);font-weight:700">+2 d</td><td><span class="bx gr">S3</span> → <span class="bx r">S1</span></td></tr>
+                <tr><td><code>PED-612</code></td><td>Bisus &amp; Co</td><td>BIS-0882</td><td class="num">18/04</td><td class="num">19/04</td><td class="num" style="color:var(--wa);font-weight:700">+1 d</td><td><span class="bx gr">S4</span> → <span class="bx w">S3</span></td></tr>
+                <tr><td><code>PED-640</code></td><td>Bijou Export SL</td><td>ORO-0222</td><td class="num">21/04</td><td class="num">22/04</td><td class="num" style="color:var(--wa);font-weight:700">+1 d</td><td><span class="bx gr">S5</span> → <span class="bx g">S4</span></td></tr>
+              </tbody>
+            </table></div>
+          </div>
+
+          <!-- Planificación lanzada -->
+          <div class="cd">
+            <div class="cd-hd"><div><div class="cd-ti">Planificación ya lanzada para esta referencia</div><div class="cd-su">Por si conviene agrupar con una orden existente en lugar de crear otra</div></div></div>
+            <div class="tw"><table>
+              <thead><tr><th>OF</th><th>Pedido</th><th>Cantidad</th><th>F. inicio</th><th>F. fin estimada</th><th>Sección actual</th><th>Estado</th></tr></thead>
+              <tbody>
+                <tr><td><code>OF1002</code></td><td><code>PV5002</code></td><td class="num">500 ud</td><td class="num">13/04 08:00</td><td class="num">21/04 11:20</td><td><span class="bx gr">FUN-01</span></td><td><span class="bx b">En proceso</span></td></tr>
+                <tr><td><code>OF1004</code></td><td><code>PV5004</code></td><td class="num">200 ud</td><td class="num">21/04 06:00</td><td class="num">28/04 14:00</td><td>—</td><td><span class="bx gr">Pendiente</span></td></tr>
+              </tbody>
+            </table></div>
+          </div>
+
+          <div class="seal">
+            <span>Consulta sellada sobre <code>SCOPE_20250411_0914</code></span>
+            <span>·</span>
+            <span>La fecha vale mientras no cambie la cartera. Reconsulta cuando quieras.</span>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ══════ MASIVO ══════ -->
+      <div id="p-mas" role="tabpanel" aria-labelledby="t-mas" hidden>
+        <div class="stack">
+
+          <div class="note w">
+            <span class="ico" aria-hidden="true">⚠</span>
+            <div><strong>Estas fechas son conjuntas, no individuales.</strong> Se calculan en bloque, ordenadas por fecha solicitada, compitiendo entre ellas y contra la cartera. Se sostienen si se cierran todas las líneas. Si solo se cierra parte, sobra sitio y hay que volver a consultar.</div>
+          </div>
+
+          <div class="cd">
+            <div class="cd-hd">
+              <div><div class="cd-ti">Consulta masiva de referencias</div><div class="cd-su">Añade filas o pega desde Excel · 4 líneas · bloque ordenado por fecha solicitada</div></div>
+              <div style="display:flex;gap:7px"><button class="btn">+ Añadir fila</button><button class="btn p">Calcular todas ↗</button></div>
+            </div>
+            <div class="tw"><table style="min-width:860px">
+              <thead><tr><th style="width:34px">#</th><th>Referencia</th><th>Familia</th><th>Cantidad</th><th>F. requerida</th><th>Fecha natural</th><th>Fecha forzada</th><th>Resultado</th></tr></thead>
+              <tbody>
+                <tr><td class="num">1</td><td>💍 ORO-0441 · Anillo Oro 18k</td><td><span class="bx gd">Oro</span></td><td class="num">5.000</td><td class="num">20/04</td><td class="num">24/04</td><td class="num" style="font-weight:600">18/04</td><td><span class="bx w">Ajustado forzando</span></td></tr>
+                <tr><td class="num">2</td><td>🔮 PLA-1120 · Pendiente Plata 925</td><td><span class="bx gr">Plata</span></td><td class="num">2.000</td><td class="num">25/04</td><td class="num" style="font-weight:600">22/04</td><td class="num">22/04</td><td><span class="bx g">En plazo</span></td></tr>
+                <tr><td class="num">3</td><td>📿 BIS-0882 · Collar Bisutería</td><td><span class="bx b">Bisutería</span></td><td class="num">10.000</td><td class="num">19/04</td><td class="num">27/04</td><td class="num">23/04</td><td><span class="bx r">Inviable</span></td></tr>
+                <tr><td class="num">4</td><td>❓ ORO-9001 · Colgante Oro 18k</td><td><span class="bx gr">—</span></td><td class="num">1.000</td><td class="num">30/04</td><td>—</td><td>—</td><td><span class="bx r">Sin ruta</span></td></tr>
+              </tbody>
+            </table></div>
+          </div>
+
+          <div class="note r">
+            <span class="ico" aria-hidden="true">✕</span>
+            <div><strong>Línea 4 · ORO-9001.</strong> El artículo seleccionado no tiene ruta de fabricación definida. No se puede calcular una fecha hasta que se dé de alta la ruta en el maestro.</div>
+          </div>
+
+          <div class="cd">
+            <div class="cd-hd">
+              <div><div class="cd-ti">Detalle de la línea 3 · BIS-0882 · Collar Bisutería Dorado</div><div class="cd-su">Inviable en los dos escenarios · la fecha más temprana alcanzable es el 23/04</div></div>
+              <div style="display:flex;gap:7px;align-items:center"><span style="font-size:11px;color:var(--tx3)">3 de 4</span><button class="btn">‹ Anterior</button><button class="btn">Siguiente ›</button></div>
+            </div>
+            <div class="cd-bd" style="padding-bottom:12px">
+              <div class="note r"><span class="ico" aria-hidden="true">⚠</span><div>Ni forzando la prioridad se llega al 19/04. La primera fecha disponible para las 10.000 unidades completas es el <strong>23 de abril</strong>. El cuello está en Galvánica, que es subcontrata y no admite adelanto.</div></div>
+            </div>
+            <div class="tw"><table>
+              <thead><tr><th>Operación</th><th>Sección</th><th>Inicio</th><th>Fin</th><th>Horas</th><th>Estado sección</th></tr></thead>
+              <tbody>
+                <tr><td>01·Laminado ext.</td><td><span class="bx gd">LAM-SC</span></td><td class="num">17/04 ext.</td><td class="num">19/04 ext.</td><td class="num">—</td><td><span class="bx g">OK</span></td></tr>
+                <tr><td>02·Ensamblado</td><td><span class="bx gr">SOL-01</span></td><td class="num">20/04 06:00</td><td class="num">20/04 14:30</td><td class="num">8,5 h</td><td><span class="bx w">Saturado</span></td></tr>
+                <tr><td>03·Galvánica</td><td><span class="bx gd">GAL-SC</span></td><td class="num">21/04 ext.</td><td class="num">22/04 ext.</td><td class="num">—</td><td><span class="bx r">Cuello</span></td></tr>
+                <tr><td>04·Control calidad</td><td><span class="bx gr">CC-01</span></td><td class="num">23/04 06:00</td><td class="num">23/04 09:00</td><td class="num">3,0 h</td><td><span class="bx g">OK</span></td></tr>
+              </tbody>
+            </table></div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var RUTA = {
+    for: [
+      ["01·Diseño","DIS-01","gr","15/04 08:00","15/04 12:00","4,0 h","OK","g"],
+      ["02·Fundición","FUN-01","gr","15/04 14:00","16/04 11:30","11,5 h","Saturado","w"],
+      ["03·Laminado","LAM-01","gr","16/04 13:00","16/04 18:00","5,0 h","OK","g"],
+      ["04·Pulido","PUL-01","gr","17/04 06:00","17/04 16:20","10,3 h","Cuello","r"],
+      ["05·Galvánica","GAL-SC","gd","17/04 ext.","18/04 ext.","—","OK","g"],
+      ["06·Engaste","ENG-01","gr","18/04 08:00","18/04 15:00","7,0 h","OK","g"]
+    ],
+    nat: [
+      ["01·Diseño","DIS-01","gr","15/04 08:00","15/04 12:00","4,0 h","OK","g"],
+      ["02·Fundición","FUN-01","gr","17/04 14:00","18/04 11:30","11,5 h","Saturado","w"],
+      ["03·Laminado","LAM-01","gr","21/04 06:00","21/04 11:00","5,0 h","OK","g"],
+      ["04·Pulido","PUL-01","gr","22/04 06:00","22/04 16:20","10,3 h","Cuello","r"],
+      ["05·Galvánica","GAL-SC","gd","22/04 ext.","23/04 ext.","—","OK","g"],
+      ["06·Engaste","ENG-01","gr","24/04 08:00","24/04 15:00","7,0 h","OK","g"]
+    ]
+  };
+
+  var SPLIT = {
+    for: {sub:"Escenario forzado · 3,3 días desde la liberación del material",
+          w:[48,22,30], proc:"1,6 d", cola:"0,7 d", subc:"1,0 d",
+          note:"Forzar la fecha no acelera el trabajo: elimina <strong>5,7 días de espera en cola</strong>. El proceso efectivo y el plazo de subcontrata son los mismos en los dos escenarios.",
+          cls:"w"},
+    nat: {sub:"Escenario natural · 9,0 días desde la liberación del material",
+          w:[18,71,11], proc:"1,6 d", cola:"6,4 d", subc:"1,0 d",
+          note:"De los 9 días, solo <strong>1,6 son trabajo</strong>. El resto es espera por detrás de pedidos con más prioridad. Es exactamente lo que el escenario forzado recorta.",
+          cls:"b"}
+  };
+
+  function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+  function pintaRuta(k){
+    var rows = RUTA[k].map(function(r){
+      return "<tr><td>"+esc(r[0])+"</td><td><span class='bx "+r[2]+"'>"+esc(r[1])+"</span></td>"+
+             "<td class='num'>"+esc(r[3])+"</td><td class='num'>"+esc(r[4])+"</td>"+
+             "<td class='num'>"+esc(r[5])+"</td><td><span class='bx "+r[7]+"'>"+esc(r[6])+"</span></td></tr>";
+    }).join("");
+    document.getElementById("tb-ruta").innerHTML = rows;
+  }
+
+  function pintaSplit(k){
+    var s = SPLIT[k];
+    document.getElementById("split-sub").textContent = s.sub;
+    document.getElementById("split-bar").innerHTML =
+      "<i class='sp-proc' style='width:"+s.w[0]+"%'></i><i class='sp-cola' style='width:"+s.w[1]+"%'></i><i class='sp-sub' style='width:"+s.w[2]+"%'></i>";
+    document.getElementById("split-leg").innerHTML =
+      "<span><i class='sw sp-proc'></i>Proceso efectivo <b>"+s.proc+"</b></span>"+
+      "<span><i class='sw sp-cola'></i>Espera en cola <b>"+s.cola+"</b></span>"+
+      "<span><i class='sw sp-sub'></i>Subcontrata y transporte <b>"+s.subc+"</b></span>";
+    var n = document.getElementById("split-note");
+    n.className = "note " + s.cls;
+    n.innerHTML = "<span class='ico' aria-hidden='true'>"+(s.cls==="w"?"⚠":"ℹ")+"</span><div>"+s.note+"</div>";
+  }
+
+  function selecciona(k){
+    var nat = document.getElementById("e-nat"), fr = document.getElementById("e-for");
+    nat.classList.toggle("on", k==="nat"); nat.setAttribute("aria-pressed", k==="nat");
+    fr.classList.toggle("on", k==="for"); fr.setAttribute("aria-pressed", k==="for");
+    document.getElementById("ruta-sub").textContent =
+      (k==="for" ? "Escenario forzado" : "Escenario natural") + " · estado de saturación el día en que cae cada operación";
+    document.getElementById("card-comp").hidden = (k !== "for");
+    pintaRuta(k); pintaSplit(k);
+  }
+
+  document.getElementById("e-nat").addEventListener("click", function(){ selecciona("nat"); });
+  document.getElementById("e-for").addEventListener("click", function(){ selecciona("for"); });
+
+  var tabs = [["t-ind","p-ind"],["t-mas","p-mas"]];
+  tabs.forEach(function(t){
+    document.getElementById(t[0]).addEventListener("click", function(){
+      tabs.forEach(function(o){
+        var on = o[0]===t[0];
+        document.getElementById(o[0]).classList.toggle("on", on);
+        document.getElementById(o[0]).setAttribute("aria-selected", on);
+        document.getElementById(o[1]).hidden = !on;
+      });
+    });
+  });
+
+  document.getElementById("b-calc").addEventListener("click", function(){
+    var b = this, prev = b.textContent;
+    b.textContent = "Calculando…"; b.disabled = true;
+    setTimeout(function(){ b.textContent = prev; b.disabled = false; selecciona("for"); }, 700);
+  });
+
+  selecciona("for");
+})();
+</script>
