@@ -112,6 +112,7 @@ function note(title, lines) {
     columnWidths: [W],
     width: { size: W, type: WidthType.DXA },
     rows: [new TableRow({
+      cantSplit: true,
       children: [new TableCell({
         width: { size: W, type: WidthType.DXA },
         shading: { type: ShadingType.CLEAR, fill: NOTEBG, color: 'auto' },
