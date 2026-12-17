@@ -135,6 +135,15 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;ba
 .note strong{font-weight:700}
 .note .ico{font-size:14px;line-height:1.2;flex-shrink:0}
 
+.chip-b{font-family:inherit;cursor:pointer}
+.chip-b:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+.hint{font-size:11.5px;color:var(--tx3);margin:10px 0 0;line-height:1.5}
+.hint b{color:var(--tx2)}
+.pend{background:var(--wa-bg);border:1px solid var(--wa-bd);color:#7A4A0A;font-size:12px;
+      padding:8px 12px;border-radius:8px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pend .btn{height:28px;font-size:11.5px;margin-left:auto}
+.esc-mini{font-size:12px;color:var(--tx2);line-height:1.5}
+.esc-mini b{font-size:15px;color:var(--navy);font-variant-numeric:tabular-nums}
 .stack{display:flex;flex-direction:column;gap:14px}
 .seal{font-size:10.5px;color:var(--tx3);display:flex;gap:12px;flex-wrap:wrap;align-items:center}
 .seal code{background:none;border:0;padding:0;color:var(--tx2)}
@@ -348,37 +357,67 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;ba
 
           <div class="note w">
             <span class="ico" aria-hidden="true">⚠</span>
-            <div><strong>Estas fechas son conjuntas, no individuales.</strong> Se calculan en bloque, ordenadas por fecha solicitada, compitiendo entre ellas y contra la cartera. Se sostienen si se cierran todas las líneas. Si solo se cierra parte, sobra sitio y hay que volver a consultar.</div>
+            <div><strong>Estas fechas son conjuntas, no individuales.</strong> Todas las líneas se calculan en la misma simulación, ordenadas por fecha solicitada, compitiendo entre ellas y contra la cartera. Cambiar el escenario de una línea cambia las fechas de las demás, así que cada cambio obliga a recalcular el bloque entero. Y si al final solo se cierra parte de la oferta, sobra sitio y hay que volver a consultar.</div>
+          </div>
+
+          <div>
+            <div class="sec-lbl">Escenario del bloque · pulsa una tarjeta para aplicarla a todas las líneas</div>
+            <div class="esc-grid">
+              <button class="esc" id="m-nat" aria-pressed="false">
+                <div class="esc-hd"><span class="esc-nm">Todas en fecha natural</span><span class="esc-pick">Aplicada</span></div>
+                <div class="esc-bd">
+                  <p class="esc-sub">Ninguna línea altera prioridades. La oferta entra en los huecos que quedan.</p>
+                  <div class="esc-mini"><b>2</b> de 3 líneas fuera de plazo</div>
+                  <div class="esc-ft"><span class="bx g">0 pedidos afectados</span><span>Nadie se mueve</span></div>
+                </div>
+              </button>
+              <button class="esc" id="m-for" aria-pressed="false">
+                <div class="esc-hd"><span class="esc-nm">Todas en fecha forzada</span><span class="esc-pick">Aplicada</span></div>
+                <div class="esc-bd">
+                  <p class="esc-sub">Cada línea entra con la fecha que pide el cliente y compite con el resto.</p>
+                  <div class="esc-mini"><b>1</b> de 3 líneas fuera de plazo</div>
+                  <div class="esc-ft"><span class="bx r">7 pedidos se retrasan</span><span>2 pasarían a incumplir</span></div>
+                </div>
+              </button>
+            </div>
+            <p class="hint" id="m-estado"></p>
           </div>
 
           <div class="cd">
             <div class="cd-hd">
-              <div><div class="cd-ti">Consulta masiva de referencias</div><div class="cd-su">Añade filas o pega desde Excel · 4 líneas · bloque ordenado por fecha solicitada</div></div>
-              <div style="display:flex;gap:7px"><button class="btn">+ Añadir fila</button><button class="btn p">Calcular todas ↗</button></div>
+              <div><div class="cd-ti">Líneas de la consulta</div><div class="cd-su">Añade filas o pega desde Excel · el escenario se puede ajustar línea a línea</div></div>
+              <div style="display:flex;gap:7px"><button class="btn">+ Añadir fila</button><button class="btn p" id="m-calc">Recalcular bloque ↗</button></div>
             </div>
-            <div class="tw"><table style="min-width:860px">
-              <thead><tr><th style="width:34px">#</th><th>Referencia</th><th>Familia</th><th>Cantidad</th><th>F. requerida</th><th>Fecha natural</th><th>Fecha forzada</th><th>Resultado</th></tr></thead>
-              <tbody>
-                <tr><td class="num">1</td><td>💍 ORO-0441 · Anillo Oro 18k</td><td><span class="bx gd">Oro</span></td><td class="num">5.000</td><td class="num">20/04</td><td class="num">24/04</td><td class="num" style="font-weight:600">18/04</td><td><span class="bx w">Ajustado forzando</span></td></tr>
-                <tr><td class="num">2</td><td>🔮 PLA-1120 · Pendiente Plata 925</td><td><span class="bx gr">Plata</span></td><td class="num">2.000</td><td class="num">25/04</td><td class="num" style="font-weight:600">22/04</td><td class="num">22/04</td><td><span class="bx g">En plazo</span></td></tr>
-                <tr><td class="num">3</td><td>📿 BIS-0882 · Collar Bisutería</td><td><span class="bx b">Bisutería</span></td><td class="num">10.000</td><td class="num">19/04</td><td class="num">27/04</td><td class="num">23/04</td><td><span class="bx r">Inviable</span></td></tr>
-                <tr><td class="num">4</td><td>❓ ORO-9001 · Colgante Oro 18k</td><td><span class="bx gr">—</span></td><td class="num">1.000</td><td class="num">30/04</td><td>—</td><td>—</td><td><span class="bx r">Sin ruta</span></td></tr>
-              </tbody>
+            <div class="cd-bd" id="m-pend-wrap" style="padding-bottom:0" hidden>
+              <div class="pend"><span aria-hidden="true">⟳</span><span>Has cambiado el escenario de alguna línea. Las fechas de abajo son todavía las del cálculo anterior.</span><button class="btn p" id="m-calc2">Recalcular</button></div>
+            </div>
+            <div class="tw"><table style="min-width:900px">
+              <thead><tr><th style="width:34px">#</th><th>Referencia</th><th>Familia</th><th>Cantidad</th><th>F. requerida</th><th>Escenario</th><th>Fecha propuesta</th><th>Margen</th><th>Resultado</th></tr></thead>
+              <tbody id="m-tb"></tbody>
             </table></div>
           </div>
 
           <div class="note r">
             <span class="ico" aria-hidden="true">✕</span>
-            <div><strong>Línea 4 · ORO-9001.</strong> El artículo seleccionado no tiene ruta de fabricación definida. No se puede calcular una fecha hasta que se dé de alta la ruta en el maestro.</div>
+            <div><strong>Línea 4 · ORO-9001.</strong> El artículo seleccionado no tiene ruta de fabricación definida. No se puede calcular una fecha hasta que se dé de alta la ruta en el maestro. El resto del bloque se calcula con normalidad.</div>
+          </div>
+
+          <div class="cd" id="m-comp">
+            <div class="cd-hd"><div><div class="cd-ti">Pedidos que se verían comprometidos</div><div class="cd-su" id="m-comp-su">Impacto del bloque completo, no de una línea suelta</div></div></div>
+            <div class="cd-bd" style="padding-bottom:0" id="m-comp-note"></div>
+            <div class="tw"><table>
+              <thead><tr><th>Pedido</th><th>Cliente</th><th>Referencia</th><th>Fin actual</th><th>Fin forzado</th><th>Δ</th><th>Nivel</th></tr></thead>
+              <tbody id="m-comp-tb"></tbody>
+            </table></div>
           </div>
 
           <div class="cd">
             <div class="cd-hd">
-              <div><div class="cd-ti">Detalle de la línea 3 · BIS-0882 · Collar Bisutería Dorado</div><div class="cd-su">Inviable en los dos escenarios · la fecha más temprana alcanzable es el 23/04</div></div>
+              <div><div class="cd-ti">Detalle de la línea 3 · BIS-0882 · Collar Bisutería Dorado</div><div class="cd-su">Forzada · aun así no llega a la fecha pedida</div></div>
               <div style="display:flex;gap:7px;align-items:center"><span style="font-size:11px;color:var(--tx3)">3 de 4</span><button class="btn">‹ Anterior</button><button class="btn">Siguiente ›</button></div>
             </div>
             <div class="cd-bd" style="padding-bottom:12px">
-              <div class="note r"><span class="ico" aria-hidden="true">⚠</span><div>Ni forzando la prioridad se llega al 19/04. La primera fecha disponible para las 10.000 unidades completas es el <strong>23 de abril</strong>. El cuello está en Galvánica, que es subcontrata y no admite adelanto.</div></div>
+              <div class="note r"><span class="ico" aria-hidden="true">⚠</span><div>Ni forzando la prioridad se llega al 19/04. La primera fecha alcanzable para las 10.000 unidades completas es el <strong>23 de abril</strong>. El cuello está en Galvánica, que es subcontrata y no admite adelanto.</div></div>
             </div>
             <div class="tw"><table>
               <thead><tr><th>Operación</th><th>Sección</th><th>Inicio</th><th>Fin</th><th>Horas</th><th>Estado sección</th></tr></thead>
@@ -489,5 +528,138 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;ba
   });
 
   selecciona("for");
+})();
+
+(function(){
+  "use strict";
+
+  var LIN = [
+    {n:1, ref:"💍 ORO-0441 · Anillo Oro 18k",        fam:"Oro",       fc:"gd", cant:"5.000",  req:"20/04"},
+    {n:2, ref:"🔮 PLA-1120 · Pendiente Plata 925",   fam:"Plata",     fc:"gr", cant:"2.000",  req:"25/04"},
+    {n:3, ref:"📿 BIS-0882 · Collar Bisutería",      fam:"Bisutería", fc:"b",  cant:"10.000", req:"19/04"},
+    {n:4, ref:"❓ ORO-9001 · Colgante Oro 18k",      fam:"—",         fc:"gr", cant:"1.000",  req:"30/04", err:"Sin ruta"}
+  ];
+
+  // Resultado de cada configuración. Son tres ejecuciones distintas del motor.
+  var RES = {
+    nat:{1:["24/04","−4 d","r","Inviable"], 2:["22/04","+3 d","g","En plazo"], 3:["27/04","−8 d","r","Inviable"]},
+    mix:{1:["18/04","+2 d","w","Ajustado"], 2:["24/04","+1 d","g","En plazo"], 3:["23/04","−4 d","r","Inviable"]},
+    for:{1:["18/04","+2 d","w","Ajustado"], 2:["22/04","+3 d","g","En plazo"], 3:["23/04","−4 d","r","Inviable"]}
+  };
+
+  var IMP = {
+    nat:[],
+    mix:[["PED-588","Moda Silver SC","PLA-1120","17/04","19/04","+2 d","r","S3","S1",1],
+         ["PED-612","Bisus &amp; Co","BIS-0882","18/04","19/04","+1 d","w","S4","S3",0],
+         ["PED-640","Bijou Export SL","ORO-0222","21/04","22/04","+1 d","w","S5","S4",0],
+         ["PED-655","Joyería Marbel","ORO-0441","23/04","24/04","+1 d","w","S5","S4",0]],
+    for:[["PED-588","Moda Silver SC","PLA-1120","17/04","19/04","+2 d","r","S3","S1",1],
+         ["PED-661","Plata Nova SL","PLA-1120","19/04","21/04","+2 d","r","S2","S1",1],
+         ["PED-612","Bisus &amp; Co","BIS-0882","18/04","19/04","+1 d","w","S4","S3",0],
+         ["PED-640","Bijou Export SL","ORO-0222","21/04","22/04","+1 d","w","S5","S4",0],
+         ["PED-655","Joyería Marbel","ORO-0441","23/04","24/04","+1 d","w","S5","S4",0],
+         ["PED-677","Casa Dorada","ORO-0510","24/04","25/04","+1 d","w","S5","S4",0],
+         ["PED-690","Bisutex SL","BIS-0441","25/04","26/04","+1 d","w","S4","S3",0]]
+  };
+
+  var IDS = [1,2,3];                       // la línea 4 no se calcula: no tiene ruta
+  var elegido   = {1:"for", 2:"nat", 3:"for"};   // lo que el usuario ha marcado
+  var calculado = {1:"for", 2:"nat", 3:"for"};   // lo que corresponde a las fechas mostradas
+
+  function modo(e){
+    if(IDS.every(function(k){return e[k]==="nat";})) return "nat";
+    if(IDS.every(function(k){return e[k]==="for";})) return "for";
+    return "mix";
+  }
+  function pendiente(){ return IDS.some(function(k){ return elegido[k]!==calculado[k]; }); }
+
+  function pintaLineas(){
+    var r = RES[modo(calculado)];
+    document.getElementById("m-tb").innerHTML = LIN.map(function(l){
+      if(l.err){
+        return "<tr><td class='num'>"+l.n+"</td><td>"+l.ref+"</td>"+
+               "<td><span class='bx "+l.fc+"'>"+l.fam+"</span></td><td class='num'>"+l.cant+"</td>"+
+               "<td class='num'>"+l.req+"</td><td>—</td><td>—</td><td>—</td>"+
+               "<td><span class='bx r'>"+l.err+"</span></td></tr>";
+      }
+      var d = r[l.n], esc = elegido[l.n], viejo = elegido[l.n]!==calculado[l.n];
+      return "<tr><td class='num'>"+l.n+"</td><td>"+l.ref+"</td>"+
+        "<td><span class='bx "+l.fc+"'>"+l.fam+"</span></td><td class='num'>"+l.cant+"</td>"+
+        "<td class='num'>"+l.req+"</td>"+
+        "<td><button class='bx chip-b "+(esc==="for"?"gd":"gr")+"' data-l='"+l.n+"' "+
+            "aria-pressed='"+(esc==="for")+"'>"+(esc==="for"?"Forzada":"Natural")+"</button></td>"+
+        "<td class='num'"+(viejo?" style='color:var(--tx3)'":"")+">"+d[0]+"</td>"+
+        "<td class='num'"+(viejo?" style='color:var(--tx3)'":"")+">"+d[1]+"</td>"+
+        "<td><span class='bx "+d[2]+"'>"+d[3]+"</span></td></tr>";
+    }).join("");
+    Array.prototype.forEach.call(document.querySelectorAll("#m-tb .chip-b"), function(b){
+      b.addEventListener("click", function(){
+        var k = Number(b.getAttribute("data-l"));
+        elegido[k] = elegido[k]==="for" ? "nat" : "for";
+        pinta();
+      });
+    });
+  }
+
+  function pintaImpacto(){
+    var m = modo(calculado), filas = IMP[m];
+    var card = document.getElementById("m-comp");
+    card.hidden = filas.length === 0;
+    if(!filas.length) return;
+    var fallan = filas.filter(function(f){ return f[9]; });
+    document.getElementById("m-comp-su").textContent =
+      "Impacto del bloque completo, no de una línea suelta · " + filas.length +
+      " pedidos se retrasan, " + fallan.length + " pasarían a incumplir";
+    document.getElementById("m-comp-note").innerHTML =
+      "<div class='note r'><span class='ico' aria-hidden='true'>⚠</span><div><strong>" +
+      fallan.map(function(f){return f[0];}).join(" y ") +
+      (fallan.length>1 ? " pasarían" : " pasaría") + " a incumplir.</strong> " +
+      "Son los pedidos que hoy llegan con margen y que, con esta configuración del bloque, se irían más allá de su compromiso con el cliente.</div></div>";
+    document.getElementById("m-comp-tb").innerHTML = filas.map(function(f){
+      return "<tr><td><code>"+f[0]+"</code></td><td>"+f[1]+"</td><td>"+f[2]+"</td>"+
+        "<td class='num'>"+f[3]+"</td><td class='num'>"+f[4]+"</td>"+
+        "<td class='num' style='color:var(--"+(f[6]==="r"?"ng":"wa")+");font-weight:700'>"+f[5]+"</td>"+
+        "<td><span class='bx gr'>"+f[7]+"</span> → <span class='bx "+f[6]+"'>"+f[8]+"</span></td></tr>";
+    }).join("");
+  }
+
+  function pinta(){
+    var mE = modo(elegido), mC = modo(calculado), pend = pendiente();
+    var nat = document.getElementById("m-nat"), fr = document.getElementById("m-for");
+    nat.classList.toggle("on", mC==="nat" && !pend); nat.setAttribute("aria-pressed", mC==="nat" && !pend);
+    fr.classList.toggle("on",  mC==="for" && !pend); fr.setAttribute("aria-pressed",  mC==="for" && !pend);
+
+    var forzadas = IDS.filter(function(k){ return elegido[k]==="for"; });
+    var txt;
+    if(mE==="nat")      txt = "<b>Configuración actual: todas naturales.</b> Ninguna línea compite por adelantarse.";
+    else if(mE==="for") txt = "<b>Configuración actual: todas forzadas.</b> Las 3 líneas calculables entran con la fecha que pide el cliente.";
+    else                txt = "<b>Configuración actual: mixta.</b> Forzadas las líneas " + forzadas.join(" y ") +
+                              "; el resto toma su turno. Es lo habitual: se fuerza solo lo que no llega, para no desplazar a más pedidos de los necesarios.";
+    document.getElementById("m-estado").innerHTML = txt;
+
+    document.getElementById("m-pend-wrap").hidden = !pend;
+    pintaLineas();
+    pintaImpacto();
+  }
+
+  function recalcula(){
+    var b = document.getElementById("m-calc"), prev = b.textContent;
+    b.textContent = "Calculando…"; b.disabled = true;
+    setTimeout(function(){
+      IDS.forEach(function(k){ calculado[k] = elegido[k]; });
+      b.textContent = prev; b.disabled = false; pinta();
+    }, 650);
+  }
+
+  document.getElementById("m-nat").addEventListener("click", function(){
+    IDS.forEach(function(k){ elegido[k]="nat"; }); recalcula();
+  });
+  document.getElementById("m-for").addEventListener("click", function(){
+    IDS.forEach(function(k){ elegido[k]="for"; }); recalcula();
+  });
+  document.getElementById("m-calc").addEventListener("click", recalcula);
+  document.getElementById("m-calc2").addEventListener("click", recalcula);
+
+  pinta();
 })();
 </script>

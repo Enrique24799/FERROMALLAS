@@ -239,14 +239,15 @@ add(tbl(["Hoy","Hay que añadir"],[
 add(sp(120));
 add(h3("Detalle"));
 add(bullet([run("Orden dentro del bloque: ",{bold:true}),run("por fecha solicitada por el cliente, de más temprana a más tardía. Es la misma lógica de desempate que ya usa el motor, así que no introduce un criterio nuevo.")]));
-add(bullet([run("Escenario natural del bloque: ",{bold:true}),run("todas las líneas con prioridad mínima y fecha muy posterior al horizonte. Entre ellas se ordenan por la fecha solicitada original.")]));
-add(bullet([run("Escenario forzado del bloque: ",{bold:true}),run("cada línea con su fecha solicitada real.")]));
+add(bullet([run("El escenario es por línea, no del bloque. ",{bold:true}),run("Cada línea es una orden ficticia con su propia fecha de entrega, así que forzar o no forzar se decide línea a línea exactamente igual que en M4. «Todas naturales» y «todas forzadas» no son dos modos aparte: son las dos configuraciones extremas de ese mismo ajuste.")]));
+add(bullet([run("Configuración mixta. ",{bold:true}),run("Es el caso habitual: se fuerzan solo las líneas que no llegan y el resto toma su turno, para no desplazar a más pedidos de los necesarios. El servicio debe admitirla, no solo los dos extremos.")]));
+add(bullet([run("Cada configuración es una ejecución distinta. ",{bold:true}),run("Cambiar el escenario de una línea cambia las fechas de las demás, porque compiten entre ellas. No se puede recomponer el resultado mezclando columnas de dos ejecuciones anteriores: hay que volver a ejecutar.")]));
 add(bullet([run("Líneas inválidas: ",{bold:true}),run("se excluyen del cálculo y se devuelven con su error. No abortan el bloque.")]));
 add(bullet([run("Diferencial de impacto: ",{bold:true}),run("se calcula para el bloque completo, no línea a línea. La pregunta que responde es «si acepto toda esta oferta, a quién desplazo».")]));
 add(sp(100));
 add(note("Lo que hay que dejar explícito en la respuesta",[
- "Las fechas del bloque son conjuntas: se sostienen si se cierran todas las líneas. Un cierre parcial libera capacidad y las fechas restantes dejan de ser válidas.",
- "La respuesta del servicio debe llevar ese carácter conjunto como un campo, no solo como un texto en pantalla, para que cualquier consumidor del servicio lo trate correctamente."
+ "Las fechas del bloque son conjuntas: se sostienen si se cierran todas las líneas y con la configuración de escenarios con la que se calcularon. Un cierre parcial libera capacidad y las fechas restantes dejan de ser válidas.",
+ "La respuesta debe llevar tanto ese carácter conjunto como la configuración con la que se ha calculado, en forma de campos y no solo de texto en pantalla, para que cualquier consumidor del servicio lo trate correctamente y para que una fecha guardada se pueda reproducir después."
 ],"wa"));
 
 /* M9 */
@@ -269,7 +270,8 @@ add(tbl(["Campo","Tipo","Obligatorio","Observaciones"],[
  ["lineas[].articulo_id","Texto","Sí","Referencia del artículo."],
  ["lineas[].cantidad","Número","Sí","Unidades."],
  ["lineas[].fecha_requerida","Fecha","Sí","La que pide el cliente."],
- ["escenarios","Lista","No","Por defecto, los dos. Permite pedir solo uno si interesa ahorrar una ejecución."],
+ ["lineas[].forzar","Booleano","No","Si esa línea entra con la fecha que pide el cliente y compite (verdadero) o con la prioridad mínima (falso). Por defecto falso. Es el ajuste de M4, aplicado línea a línea."],
+ ["escenarios","Lista","No","Qué configuraciones calcular además de la pedida. Por defecto, las dos extremas: todas naturales y todas forzadas. Cada una cuesta una ejecución."],
  ["incluir_impacto","Booleano","No","Por defecto verdadero. Permite desactivar el diferencial cuando solo se quiere la fecha."]
 ],[2500,1100,1400,4600]));
 add(h2("3.2  Salida"));
@@ -281,6 +283,7 @@ add(tbl(["Campo","Observaciones"],[
  ["resultados[].error","Presente solo si la línea no ha podido calcularse. Con código y motivo."],
  ["resultados[].escenarios.natural","Bloque de resultado del escenario natural."],
  ["resultados[].escenarios.forzado","Bloque de resultado del escenario forzado."],
+ ["resultados[].escenarios.solicitado","Bloque de resultado de la configuración pedida, cuando no coincide con ninguna de las dos extremas."],
  ["…fecha_propuesta","Fin de la última operación."],
  ["…margen_dias","Frente a la fecha requerida. Negativo si no llega."],
  ["…nivel_servicio","Nivel resultante, que la pantalla traduce a semáforo."],
@@ -288,7 +291,8 @@ add(tbl(["Campo","Observaciones"],[
  ["…reparto_plazo","Proceso, cola y subcontrata."],
  ["…impacto[]","Pedidos desplazados, con fecha antes y después, días y nivel antes y después."],
  ["…impacto_resumen","Número de afectados y número de los que pasan a incumplir."],
- ["fechas_conjuntas","Verdadero cuando la consulta tiene más de una línea."]
+ ["fechas_conjuntas","Verdadero cuando la consulta tiene más de una línea."],
+ ["configuracion[]","Qué líneas se han forzado en el cálculo que se devuelve. Sin este dato la fecha no es reproducible."]
 ],[3000,6600]));
 add(sp(140));
 add(note("Sobre la persistencia de la respuesta",[
@@ -327,6 +331,7 @@ add(h2("5.3  Acotar la comparación, no la ejecución"));
 add(p("El diferencial de impacto puede restringirse a los pedidos que comparten al menos una sección con la ruta del artículo consultado: un pedido que no pasa por ninguna sección en común no puede verse desplazado. Esto reduce el cruce de resúmenes, no la ejecución del motor, que sigue teniendo que ser completa."));
 add(h2("5.4  Consulta masiva"));
 add(p("Una consulta de N líneas sigue costando dos ejecuciones, no 2N, porque todas las líneas van en la misma simulación. Esto es una ventaja de rendimiento además de una exigencia funcional."));
+add(p("Lo que sí multiplica el coste es probar configuraciones: cada vez que comercial cambia qué líneas fuerza y recalcula, es una ejecución más. Con el plan base en caché son segundos, pero conviene que la pantalla deje claro que recalcular es un cálculo de verdad y no un filtro, para que no se pulse sin motivo."));
 add(sp(140));
 add(note("Qué medir antes de abrir la pantalla",[
  "El tiempo de una ejecución completa del motor con la cartera real, que es el que marca el techo de todo lo demás.",

@@ -205,13 +205,22 @@ add(h1("4","La consulta masiva: fechas conjuntas"));
 add(p("La segunda pestaña permite consultar varias referencias de golpe, que es lo que hace falta cuando un cliente manda una oferta con diez líneas. El cálculo no es diez consultas sueltas: es una sola consulta de diez líneas."));
 add(sp(100));
 add(note("Lo que hay que entender antes de usarla",[
- "Las fechas que devuelve la consulta masiva son conjuntas, no individuales.",
+ "Las fechas que devuelve la consulta masiva son conjuntas, no individuales, y corresponden a una configuración concreta de escenarios.",
  "Se calculan metiendo todas las líneas a la vez en la misma simulación, ordenadas por la fecha que pide el cliente, compitiendo entre ellas y contra la cartera. Las fechas se sostienen si se cierran todas las líneas.",
  "Si al final solo se cierra parte del pedido, sobra sitio en la fábrica y las fechas de las líneas restantes se quedan cortas: hay que volver a consultar. La pantalla lo avisa de forma visible, en la cabecera de la pestaña."
 ],"wa"));
 add(sp(140));
 add(h2("Por qué se calculan juntas y no por separado"));
 add(p("Porque si se calculasen por separado, las diez líneas se repartirían mentalmente el mismo hueco. Cada una vería la fábrica libre y todas prometerían la misma semana. Sumadas, no caben. Calculándolas en bloque, la segunda línea ya sabe que la primera ha ocupado sitio."));
+add(h2("Se puede forzar solo parte de la oferta"));
+add(p("El escenario no se elige para toda la oferta de golpe: se elige línea a línea. Cada línea lleva su propia marca de natural o forzada, y hay dos atajos para poner todas de una u otra forma."));
+add(p([run("Lo normal es una configuración mixta: ",{bold:true}),
+       run("se fuerzan solo las líneas que no llegan a la fecha que pide el cliente y el resto toma su turno. Forzar la oferta entera cuando solo fallan dos líneas desplaza a muchos más pedidos de los necesarios, y la pantalla lo enseña: el número de pedidos comprometidos crece con cada línea que se fuerza.")]));
+add(sp(100));
+add(note("Por qué hay que volver a calcular cada vez",[
+ "Las líneas compiten entre ellas. Si se fuerza una, las demás pierden sitio y sus fechas cambian. Por eso no se puede mirar la columna de fecha natural de una línea y la de fecha forzada de otra y quedarse con las dos: pertenecen a cálculos distintos.",
+ "Cada vez que se cambia el escenario de una línea, la pantalla avisa de que las fechas que se están viendo son las del cálculo anterior, y hay que pulsar Recalcular para obtener las que corresponden a la nueva configuración."
+],"wa"));
 add(h2("El orden dentro del bloque"));
 add(p("Las líneas se ordenan por la fecha que pide el cliente: lo que se necesita antes se coloca antes. Es la regla que menos discusión genera y la que mejor resultado global da, porque es la misma lógica con la que el motor planifica el resto de la fábrica."));
 add(h2("Referencias sin ruta"));
