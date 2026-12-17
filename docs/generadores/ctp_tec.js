@@ -29,17 +29,15 @@ add(tbl(null,[
 add(sp(200));
 add(note("Advertencia previa sobre la base de comparación",[
  "Este documento describe las modificaciones tomando como referencia la lógica del motor validada en la especificación v5.",
- "El motor ya está implementado sobre SQL con datos reales, y esa implementación puede haber resuelto por su cuenta parte de lo que aquí se describe, o haberlo resuelto de otra forma. Antes de planificar cualquier desarrollo hay que contrastar cada punto contra el código que está en producción.",
- "Esto afecta especialmente al capítulo 7, que recoge observaciones sobre la lógica de referencia: algunas pueden estar ya corregidas."
+ "El motor ya está implementado sobre SQL con datos reales, y esa implementación puede haber resuelto por su cuenta parte de lo que aquí se describe, o haberlo resuelto de otra forma. Antes de planificar cualquier desarrollo hay que contrastar cada punto contra el código que está en producción."
 ],"wa"));
 add(new Paragraph({children:[new PageBreak()]}));
 
 /* ══ ÍNDICE ══ */
 add(h1(null,"Índice"));
 const ix=[
- ["1","Punto de partida: qué hace hoy el motor","t1"],
- ["2","Principio de diseño: el CTP es el mismo motor","t2"],
- ["3","Las modificaciones, una a una","t3"],
+ ["1","Principio de diseño: el CTP es el mismo motor","t2"],
+ ["2","Las modificaciones, una a una","t3"],
  ["","M1  Modo simulación no persistente","m1"],
  ["","M2  Órdenes previsionales","m2"],
  ["","M3  La orden ficticia de consulta","m3"],
@@ -49,12 +47,11 @@ const ix=[
  ["","M7  Validación de ruta inexistente","m7"],
  ["","M8  Modo bloque para la consulta masiva","m8"],
  ["","M9  Separación de vistas comercial y producción","m9"],
- ["4","Contrato del servicio CTP","t4"],
- ["5","Impacto sobre el modelo de datos","t5"],
- ["6","Rendimiento","t6"],
- ["7","Observaciones sobre la lógica de referencia","t7"],
- ["8","Orden de implantación sugerido","t8"],
- ["9","Dudas abiertas que afectan al diseño","t9"]
+ ["3","Contrato del servicio CTP","t4"],
+ ["4","Impacto sobre el modelo de datos","t5"],
+ ["5","Rendimiento","t6"],
+ ["6","Orden de implantación sugerido","t8"],
+ ["7","Dudas abiertas que afectan al diseño","t9"]
 ];
 add(tbl(null, ix.map(r=>[
   cl(r[0],{size:18,bold:true,color:C.gold}),
@@ -64,41 +61,9 @@ add(tbl(null, ix.map(r=>[
 add(new Paragraph({children:[new PageBreak()]}));
 
 /* ══ 1 ══ */
-add(h1("1","Punto de partida: qué hace hoy el motor"));
-add(p("Para situar las modificaciones hace falta tener presente cómo decide el motor, porque el CTP no cambia esa lógica: la reutiliza."));
-add(h2("1.1  Es una regla de despacho, no un optimizador"));
-add(p("El motor no busca la mejor solución global. Recorre operaciones pendientes y, cada vez que una sección queda libre, elige la siguiente aplicando una clave de prioridad con seis niveles de desempate, en este orden:"));
-add(tbl(["#","Criterio","Efecto"],[
- ["1","Prioridad numérica del nivel de servicio","Lo más crítico primero. S0 por delante de todo."],
- ["2","¿Está ya en curso?","Una operación arrancada no se abandona."],
- ["3","Fecha de entrega del pedido","A igual criticidad, lo que vence antes."],
- ["4","¿Es orden real o previsional?","Lo real por delante de lo calculado."],
- ["5","Fecha estimada de liberación","Lo que está listo antes."],
- ["6","Identificador de orden","Desempate determinista, para que dos ejecuciones iguales den el mismo plan."]
-],[500,4100,5000]));
-add(sp(120));
-add(note("Consecuencia que condiciona todo el diseño del CTP",[
- "La clave de prioridad no mira hacia adelante. Cuando una sección queda libre, el motor elige el mejor candidato de ese momento sin evaluar si esperar un poco daría un plan mejor.",
- "Esto hace el motor rápido y predecible, y es lo que permite usarlo como simulador. Pero también significa que meter una orden nueva puede desplazar a otras de forma no trivial, y que la única manera fiable de saber a quién desplaza es volver a ejecutarlo y comparar."
-],"in"));
-add(h2("1.2  Ejecuta en dos pasadas"));
-add(p("La clasificación de servicio depende del plan, y el plan depende de la clasificación. El motor rompe el círculo así:"));
-add(bullet([run("Pasada 1. ",{bold:true}),run("Todas las órdenes entran con el mismo nivel por defecto, salvo las que llevan prioridad manual impuesta. Se ordena por fecha de entrega y se planifica.")]));
-add(bullet([run("Clasificación. ",{bold:true}),run("Con las fechas de fin resultantes se calcula el margen de cada pedido frente a su fecha de entrega, y de ahí sale su nivel de servicio.")]));
-add(bullet([run("Pasada 2. ",{bold:true}),run("Se vuelve a planificar desde cero, ahora con los niveles ya asignados. El resultado de esta segunda pasada es el plan definitivo.")]));
-add(sp(100));
-add(p([run("El CTP hereda las dos pasadas tal cual. ",{bold:true}),
-       run("Una simulación es, literalmente, una ejecución completa de las dos pasadas con una orden más.")]));
-add(h2("1.3  Lo que el motor no contempla"));
-add(bullet("Materiales y stock. El motor planifica capacidad: secciones, calendarios, rutas y tiempos. No hay ningún concepto de disponibilidad de materia prima."));
-add(bullet("División de un pedido en varias órdenes. Se asume una orden por pedido."));
-add(bullet("Franjas horarias de entrega. Se trabaja a nivel de fecha completa."));
-add(new Paragraph({children:[new PageBreak()]}));
-
-/* ══ 2 ══ */
-add(h1("2","Principio de diseño: el CTP es el mismo motor"));
+add(h1("1","Principio de diseño: el CTP es el mismo motor"));
 add(p("La decisión estructural de todo este desarrollo es ésta: el CTP no es un algoritmo nuevo que lea las salidas del motor, es el motor ejecutándose en modo simulación."));
-add(h2("2.1  Por qué no vale un segundo algoritmo sobre las salidas"));
+add(h2("1.1  Por qué no vale un segundo algoritmo sobre las salidas"));
 add(p("La alternativa tentadora sería escribir un cálculo ligero que, leyendo las tablas de salida del último plan, estimase dónde cabría el pedido nuevo. Es más barato, pero no puede dar la respuesta que la pantalla necesita:"));
 add(tbl(["Lo que la pantalla pide","¿Puede darlo un cálculo sobre las salidas?"],[
  ["Fecha de fin estimada del pedido consultado",
@@ -115,14 +80,14 @@ add(note("Conclusión",[
  "La lista de pedidos comprometidos es el dato que justifica la pantalla, y solo se obtiene ejecutando el motor dos veces y comparando los dos planes.",
  "Por tanto: un único motor, con un modo de ejecución adicional."
 ],"gold"));
-add(h2("2.2  Qué implica ese principio"));
+add(h2("1.2  Qué implica ese principio"));
 add(bullet("No se duplica lógica de planificación en ninguna parte. Si mañana cambia una regla de despacho, el CTP la hereda sin tocar nada."));
 add(bullet("La fecha que da el CTP es la misma que dará producción cuando el pedido entre, salvo por los pedidos que hayan entrado entre medias."));
-add(bullet("El coste del CTP es el coste de ejecutar el motor. El capítulo 6 trata cómo acotarlo."));
+add(bullet("El coste del CTP es el coste de ejecutar el motor. El capítulo 5 trata cómo acotarlo."));
 add(new Paragraph({children:[new PageBreak()]}));
 
-/* ══ 3 ══ */
-add(h1("3","Las modificaciones, una a una"));
+/* ══ 2 ══ */
+add(h1("2","Las modificaciones, una a una"));
 add(p("Nueve modificaciones. Para cada una se indica qué hace el motor hoy, qué hay que añadir y qué consideraciones tiene."));
 
 /* M1 */
@@ -212,7 +177,7 @@ add(tbl(["Hoy","Hay que añadir"],[
 ],[4800,4800]));
 add(sp(120));
 add(h3("Cómo se calcula"));
-add(bullet([run("Plan base. ",{bold:true}),run("Ejecución completa con la cartera actual más las órdenes previsionales, sin la orden ficticia. Es idéntico para todas las consultas que se hagan sobre la misma foto de la cartera, así que se calcula una vez y se reutiliza (ver capítulo 6).")]));
+add(bullet([run("Plan base. ",{bold:true}),run("Ejecución completa con la cartera actual más las órdenes previsionales, sin la orden ficticia. Es idéntico para todas las consultas que se hagan sobre la misma foto de la cartera, así que se calcula una vez y se reutiliza (ver capítulo 5).")]));
 add(bullet([run("Plan simulado. ",{bold:true}),run("La misma ejecución con la orden ficticia añadida.")]));
 add(bullet([run("Comparación. ",{bold:true}),run("Se cruzan los dos resúmenes por identificador de pedido de venta y se queda con los pedidos cuya fecha de fin en el plan simulado sea posterior a la del plan base.")]));
 add(sp(100));
@@ -296,9 +261,9 @@ add(bullet("La orden ficticia de consulta se excluye siempre de ambas vistas de 
 add(bullet("Cualquier pantalla que muestre carga debe declarar qué vista está usando. El sello del CTP ya lo hace indicando cuántas órdenes previsionales incluye."));
 add(new Paragraph({children:[new PageBreak()]}));
 
-/* ══ 4 ══ */
-add(h1("4","Contrato del servicio CTP"));
-add(h2("4.1  Entrada"));
+/* ══ 3 ══ */
+add(h1("3","Contrato del servicio CTP"));
+add(h2("3.1  Entrada"));
 add(tbl(["Campo","Tipo","Obligatorio","Observaciones"],[
  ["lineas","Lista","Sí","Una o varias. Una sola línea es la consulta individual."],
  ["lineas[].articulo_id","Texto","Sí","Referencia del artículo."],
@@ -307,7 +272,7 @@ add(tbl(["Campo","Tipo","Obligatorio","Observaciones"],[
  ["escenarios","Lista","No","Por defecto, los dos. Permite pedir solo uno si interesa ahorrar una ejecución."],
  ["incluir_impacto","Booleano","No","Por defecto verdadero. Permite desactivar el diferencial cuando solo se quiere la fecha."]
 ],[2500,1100,1400,4600]));
-add(h2("4.2  Salida"));
+add(h2("3.2  Salida"));
 add(tbl(["Campo","Observaciones"],[
  ["sello.plan_base_id","Identificador del plan base sobre el que se ha simulado."],
  ["sello.fecha_hora_cartera","Momento de la foto de la cartera."],
@@ -331,14 +296,14 @@ add(note("Sobre la persistencia de la respuesta",[
 ],"in"));
 add(new Paragraph({children:[new PageBreak()]}));
 
-/* ══ 5 ══ */
-add(h1("5","Impacto sobre el modelo de datos"));
+/* ══ 4 ══ */
+add(h1("4","Impacto sobre el modelo de datos"));
 add(p("El CTP añade poco al modelo. Lo que añade es esto:"));
 add(tbl(["Elemento","Cambio","Comentario"],[
  ["Tipo de presencia de orden",cl("Nuevo valor",{color:C.ok,bold:true}),"Uno para la orden ficticia de consulta, que la distinga de las reales y de las previsionales."],
  ["Tablas de salida del motor",cl("Sin cambios",{color:C.tx2}),"El modo simulación no escribe en ellas."],
  ["Tabla de consultas CTP",cl("Nueva, opcional",{color:C.wa,bold:true}),"Registro de auditoría de consultas. Recomendada, no imprescindible para que la pantalla funcione."],
- ["Caché del plan base",cl("Nueva estructura",{color:C.wa,bold:true}),"Resultado del plan base por foto de cartera, para no recalcularlo en cada consulta. Ver capítulo 6."],
+ ["Caché del plan base",cl("Nueva estructura",{color:C.wa,bold:true}),"Resultado del plan base por foto de cartera, para no recalcularlo en cada consulta. Ver capítulo 5."],
  ["Maestro de artículos",cl("Sin cambios",{color:C.tx2}),"Pero la calidad de las rutas pasa a ser crítica: una ruta mal dada de alta deja de ser un problema interno y pasa a producir una fecha que se promete a un cliente."]
 ],[2500,2000,5100]));
 add(sp(140));
@@ -348,19 +313,19 @@ add(note("Consecuencia indirecta que conviene anticipar",[
 ],"wa"));
 add(new Paragraph({children:[new PageBreak()]}));
 
-/* ══ 6 ══ */
-add(h1("6","Rendimiento"));
+/* ══ 5 ══ */
+add(h1("5","Rendimiento"));
 add(p("Una consulta de CTP cuesta ejecuciones completas del motor. Sin precauciones, una consulta con los dos escenarios y su diferencial costaría tres ejecuciones: base, natural y forzada."));
-add(h2("6.1  Reutilizar el plan base"));
+add(h2("5.1  Reutilizar el plan base"));
 add(p("El plan base no depende de la consulta: depende solo de la foto de la cartera. Todas las consultas que se hagan entre dos cambios de cartera comparten exactamente el mismo plan base."));
 add(bullet("Calcularlo una vez por foto de cartera y guardarlo. El coste por consulta baja de tres ejecuciones a dos."));
 add(bullet("Invalidarlo cuando entre un pedido nuevo, se lance una OF, se cierre un parte de producción o cambie un maestro que afecte al plan."));
 add(bullet("El identificador de ese plan base es el que aparece en el sello de la consulta, lo que hace el sello útil también para depurar: dos consultas con el mismo sello tienen que dar el mismo resultado."));
-add(h2("6.2  Acotar el horizonte"));
+add(h2("5.2  Acotar el horizonte"));
 add(p("La simulación no necesita planificar un año si la consulta pregunta por tres semanas. Acotar el horizonte de simulación a un margen razonable sobre la fecha requerida reduce el volumen de operaciones a despachar. Hay que elegir el margen con cuidado: demasiado corto y la fecha propuesta queda artificialmente al final del horizonte."));
-add(h2("6.3  Acotar la comparación, no la ejecución"));
+add(h2("5.3  Acotar la comparación, no la ejecución"));
 add(p("El diferencial de impacto puede restringirse a los pedidos que comparten al menos una sección con la ruta del artículo consultado: un pedido que no pasa por ninguna sección en común no puede verse desplazado. Esto reduce el cruce de resúmenes, no la ejecución del motor, que sigue teniendo que ser completa."));
-add(h2("6.4  Consulta masiva"));
+add(h2("5.4  Consulta masiva"));
 add(p("Una consulta de N líneas sigue costando dos ejecuciones, no 2N, porque todas las líneas van en la misma simulación. Esto es una ventaja de rendimiento además de una exigencia funcional."));
 add(sp(140));
 add(note("Qué medir antes de abrir la pantalla",[
@@ -369,31 +334,8 @@ add(note("Qué medir antes de abrir la pantalla",[
 ],"in"));
 add(new Paragraph({children:[new PageBreak()]}));
 
-/* ══ 7 ══ */
-add(h1("7","Observaciones sobre la lógica de referencia"));
-add(note("Leer esto antes que la tabla",[
- "Lo que sigue son observaciones hechas sobre la lógica de la especificación v5, no sobre el código SQL que está hoy en producción.",
- "Es muy posible que parte de esto ya esté corregido, o resuelto de otra manera. No son incidencias abiertas: son puntos a contrastar. Se incluyen porque varios de ellos afectan directamente a lo que la pantalla de CTP muestra."
-],"wa"));
-add(sp(140));
-add(tbl(["#","Observación","Por qué afecta al CTP"],[
- ["1","El indicador de carga crítica no encajada compara la demanda crítica contra la carga total planificada, en lugar de contra la carga crítica planificada. Cuando una sección está llena de trabajo no crítico, el indicador devuelve cero aunque haya demanda crítica sin cubrir.",
-     "El CTP muestra el estado de saturación de cada sección. Si ese estado se apoya en este indicador, puede pintar como correcta una sección que tiene trabajo urgente sin sitio."],
- ["2","El indicador de sección activa no filtra ni secciones ni operaciones de ruta en la planificación: se lee pero no se aplica.",
-     "Una sección dada de baja seguiría recibiendo carga en la simulación, y el CTP daría una fecha que pasa por una sección que ya no existe."],
- ["3","La pantalla de rutas muestra un tiempo estándar por operación, pero el motor planifica con la velocidad de proceso. Son dos campos distintos.",
-     "Si comercial contrasta la fecha del CTP con lo que ve en la pantalla de rutas, las cuentas no cuadrarán."],
- ["4","Los minutos disponibles declarados en el calendario de secciones se leen pero no intervienen en ningún cálculo; la capacidad sale de las ventanas abiertas.",
-     "Afecta a cómo se interpreta la capacidad mostrada junto a la saturación en el recorrido por secciones."],
- ["5","Las prioridades manuales llevan una fecha de caducidad que no se aplica: una prioridad impuesta no expira sola.",
-     "Una prioridad manual caducada seguiría desplazando pedidos en la simulación, y el CTP daría fechas peores de lo real."],
- ["6","Un pedido que ya ha incumplido su fecha tiene más prioridad que uno que todavía se puede salvar. Es coherente si el objetivo es minimizar el retraso acumulado, pero contraproducente si el objetivo es maximizar el porcentaje de pedidos servidos a tiempo.",
-     "El CTP da fechas según esa regla. Si el indicador de negocio es el porcentaje de cumplimiento, conviene decidirlo explícitamente, porque afecta a todas las fechas que se prometan."]
-],[400,5200,4000]));
-add(new Paragraph({children:[new PageBreak()]}));
-
-/* ══ 8 ══ */
-add(h1("8","Orden de implantación sugerido"));
+/* ══ 6 ══ */
+add(h1("6","Orden de implantación sugerido"));
 add(p("Las modificaciones no son independientes. Este orden permite tener algo utilizable antes de haberlo hecho todo."));
 add(tbl(["Fase","Contenido","Qué se consigue al terminarla"],[
  [cl("1",{bold:true,color:C.gold}),"M1 (modo simulación) y M3 (orden ficticia).",
@@ -413,8 +355,8 @@ add(note("Dependencia que conviene no saltarse",[
 ],"ng"));
 add(new Paragraph({children:[new PageBreak()]}));
 
-/* ══ 9 ══ */
-add(h1("9","Dudas abiertas que afectan al diseño"));
+/* ══ 7 ══ */
+add(h1("7","Dudas abiertas que afectan al diseño"));
 add(tbl(["#","Duda","Estado","Qué cambiaría en el desarrollo"],[
  ["1","¿Debe una consulta reservar capacidad durante un tiempo?",
    cl("Pendiente de negocio",{color:C.wa,bold:true}),
@@ -430,7 +372,7 @@ add(tbl(["#","Duda","Estado","Qué cambiaría en el desarrollo"],[
    "Si se admitiera división, la orden ficticia pasaría a ser un conjunto de órdenes y el reparto del plazo tendría que agregarse."],
  ["5","¿Hay que limitar quién puede lanzar consultas masivas?",
    cl("Abierta",{color:C.tx2}),
-   "Solo si el tiempo de ejecución lo exige. Depende de lo que salga de las mediciones del capítulo 6."]
+   "Solo si el tiempo de ejecución lo exige. Depende de lo que salga de las mediciones del capítulo 5."]
 ],[400,3000,1700,4500]));
 add(sp(300));
 add(new Paragraph({
