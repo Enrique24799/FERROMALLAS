@@ -1,0 +1,570 @@
+================================================================================
+ SCOPE · SIKNO
+ ALGORITMO DE PLANIFICACIÓN CON LAS MODIFICACIONES DEL CTP
+ Pseudocódigo de referencia · v1.0 · diciembre de 2026
+================================================================================
+
+CÓMO LEER ESTE FICHERO
+----------------------
+Cada paso lleva una marca al principio:
+
+    [=]  SIN CAMBIOS.  Es lo que el motor ya hace. Está aquí porque sin la
+         secuencia completa esto no sería un algoritmo, no porque haya que
+         tocarlo. Contrástalo con lo que hoy está en producción: el motor ya
+         está implementado sobre SQL y puede diferir de la referencia v5.
+
+    [~]  MODIFICADO.   Un paso que ya existe y al que hay que añadir algo.
+
+    [+]  NUEVO.        No existe hoy. Es trabajo a desarrollar.
+
+Esto no es código ejecutable: es la secuencia de pasos y las reglas, para
+poder llevarlas al lenguaje y al modelo de datos reales. Las nueve
+modificaciones (M1 a M9) se nombran igual que en el documento
+"Incorporación del CTP al motor".
+
+
+================================================================================
+ 0. ESTRUCTURAS DE DATOS
+================================================================================
+
+0.1  ORDEN  (campos que intervienen en la planificación)
+--------------------------------------------------------------------------------
+[=]  orden_id                    identificador
+[=]  pedido_venta_id             pedido de venta al que pertenece
+[=]  articulo_id                 referencia
+[=]  cantidad
+[=]  fecha_entrega_pedido        la comprometida con el cliente
+[=]  fecha_liberacion_estimada   cuándo está lista para empezar
+[=]  operacion_actual_real       por dónde va, si ya está arrancada
+[=]  nivel_servicio              S0..S5, lo asigna el motor
+[=]  prioridad_numerica          valor del nivel; menor = más urgente
+[=]  prioridad_manual_nivel      impuesta a mano, si la hay
+[~]  tipo_presencia              ver 0.2
+
+0.2  TIPO_PRESENCIA  (M3)
+--------------------------------------------------------------------------------
+[=]  REAL_EN_CURSO            orden lanzada, operación ya arrancada
+[=]  REAL_EN_COLA             orden lanzada, aún sin empezar
+[=]  PROVISIONAL_CALCULADA    orden calculada por el motor
+[=]  BLOQUEADA                no planificable
+[+]  CTP_SIMULADA             orden ficticia de una consulta de CTP.
+                              Valor nuevo. Permite identificarla en la salida
+                              y excluirla de toda vista de producción.
+
+0.3  PARÁMETROS DE EJECUCIÓN
+--------------------------------------------------------------------------------
+[=]  fecha_corte               inicio del horizonte
+[+]  modo                      PRODUCCION | SIMULACION_CTP            (M1)
+[+]  ordenes_ficticias         lista de órdenes de consulta a inyectar (M3)
+[+]  horizonte_max             corte del horizonte de simulación      (cap. 5)
+
+
+================================================================================
+ 1. PUNTO DE ENTRADA
+================================================================================
+
+[~] FUNCIÓN ejecutar(parametros) -> Plan
+
+      cartera   = preparar_cartera(parametros)          # ver 2
+      plan      = planificar(cartera, parametros)       # ver 3
+      salidas   = construir_salidas(plan)               # ver 4
+
+      SI parametros.modo == PRODUCCION ENTONCES
+  [=]     persistir(salidas)            # escribe las seis tablas de resultado
+      SI NO
+  [+]     # M1: en simulación NO se escribe nada.
+          # Toda escritura del motor debe pasar por este único punto.
+          no hacer nada
+      FIN SI
+
+      DEVOLVER Plan{ plan, salidas }
+
+
+================================================================================
+ 2. PREPARACIÓN DE LA CARTERA
+================================================================================
+
+[~] FUNCIÓN preparar_cartera(parametros) -> lista de Orden
+
+  2.1  ÓRDENES REALES
+  [=]    cartera = cargar todas las órdenes de fabricación lanzadas,
+                   con su tipo_presencia (REAL_EN_CURSO / REAL_EN_COLA)
+
+  2.2  ÓRDENES PREVISIONALES                                        (M2)
+  [+]    PARA CADA pedido de venta EN FIRME y SIN orden de fabricación:
+             o = nueva Orden
+             o.articulo_id          = pedido.articulo_id
+             o.cantidad             = pedido.cantidad
+             o.fecha_entrega_pedido = pedido.fecha_entrega
+             o.ruta                 = ruta del artículo
+             o.tipo_presencia       = PROVISIONAL_CALCULADA
+             añadir o a cartera
+         FIN PARA
+
+         # No se almacenan. Se regeneran en cada ejecución a partir del
+         # estado actual de la cartera comercial. En cuanto el pedido
+         # recibe su OF real, deja de generarse.
+         #
+         # PENDIENTE DE NEGOCIO: qué estado exacto define "en firme".
+
+  2.3  ÓRDENES FICTICIAS DE CONSULTA                                (M3)
+  [+]    PARA CADA linea EN parametros.ordenes_ficticias:
+             o = nueva Orden
+             o.orden_id             = identificador efímero
+             o.articulo_id          = linea.articulo_id
+             o.cantidad             = linea.cantidad
+             o.ruta                 = ruta del artículo
+             o.tipo_presencia       = CTP_SIMULADA
+             o.prioridad_manual_nivel = NINGUNA   # una consulta nunca es S0
+
+             # El ÚNICO campo que distingue los escenarios:
+             SI linea.forzar ENTONCES                               (M4)
+                 o.fecha_entrega_pedido = linea.fecha_requerida
+                 o.prioridad_numerica   = la que le asigne la clasificación
+             SI NO
+                 o.fecha_entrega_pedido = fecha muy posterior al horizonte
+                 o.prioridad_numerica   = PEOR_PRIORIDAD
+                 # PEOR_PRIORIDAD es un valor estrictamente peor que
+                 # cualquier nivel de servicio real. Así la orden pierde
+                 # todos los desempates SIN tocar la función que ordena,
+                 # que es código compartido con producción.
+             FIN SI
+             añadir o a cartera
+         FIN PARA
+
+  2.4  VALIDACIÓN PREVIA BLOQUEANTE                                 (M7)
+  [+]    PARA CADA orden ficticia:
+             SI no existe ruta para el artículo
+                O la ruta no tiene operaciones
+                O alguna operación apunta a una sección inexistente
+                O falta la velocidad de proceso:
+                 retirar la orden de la cartera
+                 registrar error{ linea, codigo, motivo }
+             FIN SI
+         FIN PARA
+         # El error es por línea. No aborta el resto del bloque.
+         # No se devuelve una fecha estimada: es preferible no responder
+         # a responder algo que nadie puede cumplir.
+
+  2.5  ACOTAR EL HORIZONTE                                    (rendimiento)
+  [+]    SI modo == SIMULACION_CTP ENTONCES
+             descartar las órdenes cuyo trabajo caiga íntegramente más allá
+             de parametros.horizonte_max
+         FIN SI
+         # Cuidado: un horizonte demasiado corto deja la fecha propuesta
+         # pegada artificialmente al final del horizonte.
+
+      DEVOLVER cartera
+
+
+================================================================================
+ 3. NÚCLEO DE PLANIFICACIÓN  —  DOS PASADAS
+================================================================================
+ Esta sección no cambia. El CTP la hereda tal cual: una simulación es,
+ literalmente, una ejecución completa de las dos pasadas con órdenes de más.
+
+[=] FUNCIÓN planificar(cartera, parametros) -> Plan
+
+      # ---- PASADA 1 -------------------------------------------------------
+      # Todas las órdenes entran con el nivel por defecto, salvo las que
+      # llevan prioridad manual impuesta. Se ordena por fecha de entrega.
+      PARA CADA orden EN cartera:
+          SI orden.prioridad_manual_nivel existe ENTONCES
+              orden.nivel_servicio = prioridad_manual_nivel
+          SI NO
+              orden.nivel_servicio = NIVEL_POR_DEFECTO
+          FIN SI
+      FIN PARA
+      plan_1 = despachar(cartera, parametros)
+
+      # ---- CLASIFICACIÓN --------------------------------------------------
+      PARA CADA pedido EN plan_1:
+          margen = pedido.fecha_entrega_pedido - pedido.fecha_fin_estimada
+          pedido.nivel_servicio    = nivel según margen   # tabla de servicio
+          pedido.prioridad_numerica = valor de ese nivel
+      FIN PARA
+
+      # ---- PASADA 2 -------------------------------------------------------
+      # Se planifica otra vez desde cero, ahora con los niveles asignados.
+      # El resultado de esta pasada es el plan definitivo.
+      plan_2 = despachar(cartera, parametros)
+
+      DEVOLVER plan_2
+
+
+3.1  REGLA DE DESPACHO
+--------------------------------------------------------------------------------
+[=] FUNCIÓN despachar(cartera, parametros) -> Plan
+
+      operaciones = expandir cada orden en sus operaciones de ruta
+      seccion_disponible = { cada seccion -> fecha_corte }
+
+      MIENTRAS queden operaciones pendientes:
+          # Se elige la siguiente operación por la clave de prioridad.
+          # Nota: NO hay look-ahead. Se elige el mejor candidato del
+          # momento, sin evaluar si esperar daría un plan mejor. Esta es
+          # la razón por la que la única forma fiable de saber a quién
+          # desplaza una orden nueva es reejecutar y comparar.
+          job = el pendiente con menor clave_prioridad(job)
+
+          # Sección: la que antes queda libre de entre las candidatas.
+          seccion = la candidata con menor seccion_disponible[seccion]
+
+          colocar job en las ventanas abiertas de esa sección,
+          partiéndolo en segmentos si no cabe en una sola ventana
+
+          PARA CADA segmento creado:
+              segmento.fecha          = día de la ventana
+              segmento.seccion_id     = seccion
+              segmento.minutos        = minutos consumidos
+              segmento.orden_id       = job.orden.orden_id
+              segmento.pedido_venta_id= job.orden.pedido_venta_id
+              segmento.nivel_servicio = job.nivel_servicio
+              segmento.critica        = job.nivel_servicio EN {S0, S1}
+              segmento.tipo_presencia = job.orden.tipo_presencia   # [+] M9
+          FIN PARA
+
+          seccion_disponible[seccion] = fin del último segmento
+      FIN MIENTRAS
+
+      DEVOLVER plan
+
+
+3.2  CLAVE DE PRIORIDAD
+--------------------------------------------------------------------------------
+[=] FUNCIÓN clave_prioridad(job) -> tupla
+
+      DEVOLVER (
+        1. job.prioridad_numerica              # menor = más urgente
+        2. 0 si job.tipo_presencia == REAL_EN_CURSO, si no 1
+        3. job.orden.fecha_entrega_pedido
+        4. 0 si job.tipo_presencia EN {REAL_EN_CURSO, REAL_EN_COLA}, si no 1
+        5. job.fecha_liberacion_estimada
+        6. job.orden.orden_id                  # desempate determinista
+      )
+
+      # La orden ficticia en escenario natural lleva PEOR_PRIORIDAD en el
+      # campo 1 y una fecha de entrega lejanísima en el campo 3, así que
+      # pierde todos los desempates. Esta función NO se toca.
+      #
+      # Los criterios 2 y 4 ya sitúan lo real por delante de lo calculado,
+      # así que las órdenes previsionales quedan correctamente detrás sin
+      # necesidad de programar nada para ellas.
+
+
+================================================================================
+ 4. SALIDAS
+================================================================================
+
+4.1  EN MODO PRODUCCION
+--------------------------------------------------------------------------------
+[=]  Se construyen y se persisten las seis tablas de resultado:
+       - detalle de operaciones calculadas
+       - plan de operaciones
+       - carga por sección y día
+       - resumen de pedidos
+       - alertas
+       - validaciones
+
+4.2  CARGA POR SECCIÓN Y DÍA  —  DOS LECTURAS                       (M9)
+--------------------------------------------------------------------------------
+[+]  No son dos cálculos: es un filtro sobre el mismo resultado, por el
+     tipo_presencia de la orden que generó cada segmento.
+
+       vista PRODUCCION:
+           segmentos con tipo_presencia EN {REAL_EN_CURSO, REAL_EN_COLA}
+
+       vista COMERCIAL:
+           segmentos con tipo_presencia EN {REAL_EN_CURSO, REAL_EN_COLA,
+                                            PROVISIONAL_CALCULADA}
+
+       En ambas se excluyen SIEMPRE los segmentos CTP_SIMULADA: la orden
+       ficticia solo existe dentro del resultado de la consulta.
+
+     Toda pantalla que muestre carga debe declarar qué vista usa.
+
+4.3  EN MODO SIMULACION_CTP
+--------------------------------------------------------------------------------
+[+]  No se escribe nada. El resultado se devuelve en la respuesta del
+     servicio. Las alertas y validaciones generadas durante la simulación
+     viajan en la respuesta, no se insertan en las tablas de producción.
+
+     RIESGO A CUBRIR CON UNA PRUEBA AUTOMÁTICA: que ninguna escritura se
+     escape del modo simulación. La prueba ejecuta una consulta y comprueba
+     que ninguna tabla de salida ha cambiado.
+
+
+================================================================================
+ 5. CÁLCULOS PROPIOS DEL CTP
+================================================================================
+
+5.1  FECHA PROPUESTA Y MARGEN
+--------------------------------------------------------------------------------
+[+]  fecha_propuesta = fin de la última operación de la orden ficticia
+     margen_dias     = fecha_requerida - fecha_propuesta
+     nivel_servicio  = nivel según margen, con la MISMA tabla de servicio
+                       que usa el resto de SCOPE
+
+     Traducción a pantalla:
+         margen negativo  -> S1      -> "Inviable"
+         0 a 48 horas     -> S2, S3  -> "Ajustado"
+         más de 48 horas  -> S4, S5  -> "En plazo"
+
+     La fecha propuesta es la técnica. El colchón comercial lo añade
+     comercial encima, con su criterio: el motor no lo suma.
+
+5.2  DIFERENCIAL DE IMPACTO                                         (M5)
+--------------------------------------------------------------------------------
+[+] FUNCIÓN impacto(plan_base, plan_simulado) -> lista
+
+      # plan_base      = cartera + previsionales, SIN la orden ficticia
+      # plan_simulado  = lo mismo CON la orden ficticia
+      #
+      # El plan base no depende de la consulta: solo de la foto de la
+      # cartera. Se calcula una vez y se reutiliza (ver 7).
+
+      afectados = []
+      PARA CADA pedido EN resumen(plan_base):
+          antes   = pedido.fecha_fin_estimada
+          despues = resumen(plan_simulado)[pedido.id].fecha_fin_estimada
+          SI despues > antes ENTONCES
+              añadir a afectados {
+                 pedido_id, cliente, articulo,
+                 fin_antes            = antes,
+                 fin_despues          = despues,
+                 dias                 = despues - antes,
+                 nivel_antes          = nivel en plan_base,
+                 nivel_despues        = nivel en plan_simulado,
+                 pasa_a_incumplir     = (nivel_despues es de margen negativo
+                                         Y nivel_antes no lo era)
+              }
+          FIN SI
+      FIN PARA
+      DEVOLVER afectados
+
+      # PRECISIÓN NECESARIA: un pedido que se retrasa pero sigue cumpliendo
+      # es ruido; uno que pasa a incumplir es una decisión de negocio.
+      # Devolver solo "se retrasa N días" no basta: hacen falta los niveles
+      # antes y después.
+      #
+      # OPTIMIZACIÓN: la comparación puede limitarse a los pedidos que
+      # comparten al menos una sección con la ruta del artículo consultado.
+      # Un pedido que no pasa por ninguna sección común no puede moverse.
+      # Esto acota el cruce, NO la ejecución, que sigue siendo completa.
+      #
+      # Se calcula también en el escenario natural, aunque se espere vacío:
+      # una lista vacía calculada es una prueba; una lista omitida por
+      # diseño es una suposición.
+
+5.3  REPARTO DEL PLAZO                                              (M6)
+--------------------------------------------------------------------------------
+[+]  proceso_efectivo = suma de los minutos de proceso de todas las
+                        operaciones de la orden ficticia
+
+     subcontrata      = suma de los plazos de las operaciones externalizadas,
+                        según el buffer del maestro de subcontratas
+
+     plazo_total      = desde el inicio de la primera operación hasta el
+                        fin de la última
+
+     espera_en_cola   = plazo_total - proceso_efectivo - subcontrata
+
+     DECISIÓN PENDIENTE DE CERRAR: en qué unidad se mide plazo_total.
+       - En tiempo natural, las noches y los fines de semana caen dentro
+         de espera_en_cola y la inflan: la barra diría que el pedido
+         "espera" cuando la fábrica está cerrada.
+       - RECOMENDADO: medir plazo_total en minutos de calendario laboral
+         de las secciones implicadas, para que espera_en_cola represente
+         solo espera real por sección ocupada.
+       - La alternativa es más simple pero obliga a un cuarto tramo de
+         "fábrica cerrada" para no mentir.
+
+5.4  RECORRIDO POR SECCIONES
+--------------------------------------------------------------------------------
+[+]  PARA CADA operación de la orden ficticia, devolver:
+         operacion, seccion, inicio, fin, minutos,
+         estado_seccion = estado de saturación de ESA sección el día
+                          concreto en que cae la operación
+
+     Las operaciones subcontratadas se marcan como externas: el proveedor
+     no trabaja con nuestro calendario, así que se conoce el plazo pactado,
+     no el horario.
+
+
+================================================================================
+ 6. CONSULTA MASIVA                                                  (M8)
+================================================================================
+
+[+]  El escenario es POR LÍNEA, no del bloque. Cada línea es una orden
+     ficticia con su propia fecha de entrega, así que forzar o no forzar
+     se decide línea a línea exactamente igual que en 2.3.
+
+     "Todas naturales" y "todas forzadas" NO son dos modos aparte: son las
+     dos configuraciones extremas de ese mismo ajuste. El caso habitual es
+     la configuración mixta: se fuerzan solo las líneas que no llegan y el
+     resto toma su turno, para no desplazar a más pedidos de los necesarios.
+
+     Reglas:
+       - Todas las líneas entran en LA MISMA ejecución, para que compitan
+         entre ellas y contra la cartera. Si se calculasen por separado,
+         las N líneas se prometerían mentalmente el mismo hueco.
+       - Orden dentro del bloque: por fecha solicitada por el cliente, de
+         más temprana a más tardía. Es la misma lógica de desempate que ya
+         usa el motor, así que no introduce un criterio nuevo.
+       - Líneas inválidas (2.4): se excluyen y se devuelven con su error.
+         No abortan el bloque.
+       - El diferencial de impacto se calcula para el BLOQUE COMPLETO, no
+         línea a línea. La pregunta que responde es "si acepto toda esta
+         oferta, a quién desplazo".
+
+     CADA CONFIGURACIÓN ES UNA EJECUCIÓN DISTINTA. Cambiar el escenario de
+     una línea cambia las fechas de las demás, porque compiten entre ellas.
+     No se puede recomponer el resultado mezclando columnas de dos
+     ejecuciones anteriores: hay que volver a ejecutar.
+
+     La respuesta debe llevar, como campos y no solo como texto:
+       - que las fechas son conjuntas,
+       - con qué configuración se han calculado.
+     Sin lo segundo, una fecha guardada no es reproducible.
+
+
+================================================================================
+ 7. CACHÉ DEL PLAN BASE
+================================================================================
+
+[+]  El plan base no depende de la consulta: depende solo de la foto de la
+     cartera. Todas las consultas entre dos cambios de cartera comparten
+     exactamente el mismo plan base.
+
+       - Calcularlo una vez por foto de cartera y guardarlo.
+         El coste por consulta baja de tres ejecuciones a dos.
+       - Invalidarlo cuando entre un pedido nuevo, se lance una OF, se
+         cierre un parte de producción o cambie un maestro que afecte al
+         plan.
+       - Su identificador es el que aparece en el sello de la consulta.
+         Dos consultas con el mismo sello tienen que dar el mismo
+         resultado: sirve también para depurar.
+
+     Lo que SÍ multiplica el coste es probar configuraciones: cada vez que
+     comercial cambia qué líneas fuerza y recalcula, es una ejecución más.
+
+
+================================================================================
+ 8. SERVICIO CTP  —  ORQUESTACIÓN
+================================================================================
+
+[+] FUNCIÓN consultar_ctp(peticion) -> Respuesta
+
+      # --- 1. plan base, normalmente de caché --------------------------
+      foto      = foto actual de la cartera
+      plan_base = cache.obtener(foto)
+      SI plan_base no existe ENTONCES
+          plan_base = ejecutar({ modo: SIMULACION_CTP,
+                                 ordenes_ficticias: [] })
+          cache.guardar(foto, plan_base)
+      FIN SI
+
+      configuraciones = [ peticion.configuracion_pedida ]
+      SI peticion.escenarios incluye los extremos ENTONCES
+          añadir "todas naturales" y "todas forzadas"
+      FIN SI
+
+      resultados = []
+      PARA CADA config EN configuraciones:
+          lineas_ok, errores = validar(peticion.lineas)          # 2.4
+          plan_sim = ejecutar({ modo: SIMULACION_CTP,
+                                ordenes_ficticias: lineas_ok con config })
+
+          PARA CADA linea EN lineas_ok:
+              r.fecha_propuesta = 5.1
+              r.margen_dias     = 5.1
+              r.nivel_servicio  = 5.1
+              r.recorrido       = 5.4
+              r.reparto_plazo   = 5.3
+          FIN PARA
+          r.impacto = impacto(plan_base, plan_sim)                # 5.2
+          añadir r a resultados
+      FIN PARA
+
+      DEVOLVER {
+        sello: { plan_base_id, fecha_hora_cartera,
+                 ordenes_previsionales: cuántas se han incluido },
+        resultados,
+        errores,
+        fechas_conjuntas: (nº de líneas > 1),
+        configuracion: qué líneas se han forzado
+      }
+
+      # Nada de esto se persiste como plan. Sí conviene registrar la
+      # consulta (quién, cuándo, qué preguntó, qué se respondió) para poder
+      # reconstruir después por qué se prometió una fecha, y para tener
+      # datos con los que decidir si las consultas deben reservar capacidad.
+
+
+================================================================================
+ 9. PUNTOS DE CONTROL
+================================================================================
+
+[+]  1. Una simulación no modifica ninguna tabla de salida.
+        Prueba: ejecutar una consulta y comprobar que nada ha cambiado.
+
+[+]  2. El escenario natural no desplaza a nadie.
+        Prueba: el diferencial de impacto del escenario natural sale vacío
+        en una cartera cargada.
+
+[+]  3. La fecha del CTP coincide con la de producción.
+        Prueba: convertir la consulta en pedido real sin que entre nada
+        más entre medias, reejecutar el plan y comprobar que la fecha de
+        fin coincide con la que dio el CTP.
+
+[+]  4. Determinismo.
+        Prueba: dos consultas idénticas sobre el mismo plan base devuelven
+        exactamente el mismo resultado.
+
+[+]  5. Una referencia sin ruta devuelve error, no una fecha.
+
+[+]  6. En consulta masiva, una línea inválida no aborta el bloque.
+
+
+================================================================================
+ ORDEN DE IMPLANTACIÓN SUGERIDO
+================================================================================
+
+ Fase 1   M1 (modo simulación) + M3 (orden ficticia)
+          -> ya se puede pedir una fecha con la cartera actual.
+
+ Fase 2   M2 (órdenes previsionales) + M7 (validación de ruta)
+          -> la fecha pasa a ser creíble y deja de inventarse plazos.
+
+ Fase 3   M4 (escenarios) + M5 (diferencial de impacto)
+          -> dos fechas y el precio de forzar.
+
+ Fase 4   M6 (reparto del plazo) + M9 (separación de vistas)
+          -> la pantalla pasa de dar una fecha a explicarla.
+
+ Fase 5   M8 (consulta masiva) + caché del plan base
+          -> oferta de varias líneas y rendimiento resuelto.
+
+ DEPENDENCIA QUE NO CONVIENE SALTARSE: la fase 2 va antes que la 3. Dar
+ dos escenarios y una lista de impacto calculada sobre una cartera
+ incompleta, sin las órdenes previsionales, produce listas demasiado
+ optimistas. Es mejor una fecha sola y correcta que dos fechas y un
+ impacto que subestima.
+
+
+================================================================================
+ LO QUE EL MOTOR NO CONTEMPLA, Y EL CTP TAMPOCO
+================================================================================
+
+ - Materiales y stock. El motor planifica capacidad. Toda fecha asume,
+   implícitamente, que el material estará disponible.
+ - División de un pedido en varias órdenes. Se asume una orden por pedido.
+ - Franjas horarias de entrega. Se trabaja a nivel de fecha completa.
+
+
+================================================================================
+ SCOPE · SIKNO — Algoritmo con las modificaciones del CTP · v1.0
+ Acompaña a: SCOPE_SIKNO_CTP_Especificacion_Tecnica.docx
+             SCOPE_SIKNO_CTP_Guia_Funcional.docx
+             SCOPE_SIKNO_CTP_Pantalla.html
+================================================================================
