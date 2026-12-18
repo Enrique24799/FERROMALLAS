@@ -55,3 +55,25 @@ y la salida en `pg_func.json` y `pg_tec.json`.
 
 Conviene volver a ejecutar `pg.js` después de la segunda generación: si los
 números que devuelve han cambiado, el índice miente y hay que repetir la vuelta.
+
+## Fichero de prueba del motor v6
+
+`fixture_prueba_motor_v6.py` genera un Excel de entrada mínimo pero completo
+(cuatro secciones, una de ellas subcontrata, cuatro rutas, seis órdenes reales,
+tres pedidos en firme sin OF, y dos artículos preparados para que fallen: uno
+sin ruta y otro con dos rutas activas). Sirve para comprobar que
+`SCOPE_SIKNO_Motor_v6_CTP.py` arranca en los dos modos sin necesidad del modelo
+real.
+
+```
+python3 fixture_prueba_motor_v6.py entrada.xlsx
+
+# planificación de producción
+python3 ../SCOPE_SIKNO_Motor_v6_CTP.py entrada.xlsx salida.xlsx
+
+# consulta CTP; no escribe nada en el modelo
+python3 ../SCOPE_SIKNO_Motor_v6_CTP.py entrada.xlsx --ctp \
+    --linea "ORO-0441:5000:2025-04-20" \
+    --linea "PLA-1120:2000:2025-04-25" \
+    --salida-json consulta.json
+```
